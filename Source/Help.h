@@ -2,4 +2,4 @@
 #include <JuceHeader.h>
 #include <Files.h>
 
-void printHelp (const juce::String& helpText);
+void printHelp (std::string_view helpText);

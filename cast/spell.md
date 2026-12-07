@@ -124,7 +124,7 @@
 |                                                      |                           | - [description]: Page names.                  |               |
 |                                                      |                           | - base: @bimap                                |               |
 |                                                      |                           | - keyType: int                                |               |
-|                                                      |                           | - valueType: juce::String                     |               |
+|                                                      |                           | - valueType: jam::String                      |               |
 |                                                      |                           | > > > - [list]: @code:name-entry              |               |
 |                                                      |                           | > > - [list]: @code:enum-entry                |               |
 +------------------------------------------------------+---------------------------+-----------------------------------------------+---------------+
@@ -154,7 +154,7 @@
 |                                                      |                           | - [description]: Page types.                  |               |
 |                                                      |                           | - base: @bimap                                |               |
 |                                                      |                           | - keyType: int                                |               |
-|                                                      |                           | - valueType: juce::String                     |               |
+|                                                      |                           | - valueType: jam::String                      |               |
 |                                                      |                           | > > > - [list]: @code:bimap-entry             |               |
 |                                                      |                           | > > - [list]: @code:enum-entry                |               |
 +------------------------------------------------------+---------------------------+-----------------------------------------------+---------------+

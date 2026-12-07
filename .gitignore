@@ -2,3 +2,5 @@ Builds/
 docs/
 *.log
 .project
+.claude/agents/
+.claude/commands/

@@ -3,95 +3,131 @@
 
 namespace manual
 {
-static juce::String getPageLink (const juce::String& text, int pageNumber)
+static jam::String getPageLink (std::string_view text, int pageNumber)
 {
-    return juce::String::charToString (Chars::openBracket) + text + juce::String::charToString (Chars::closeBracket)
-         + juce::String::charToString (Chars::openParen) + juce::String::charToString (Chars::hash) + juce::String (pageNumber)
-         + juce::String::charToString (Chars::closeParen);
+    jam::String link;
+    jam::Codec::Utf8::appendEncoded (link, Chars::openBracket);
+    link.append (text);
+    jam::Codec::Utf8::appendEncoded (link, Chars::closeBracket);
+    jam::Codec::Utf8::appendEncoded (link, Chars::openParen);
+    jam::Codec::Utf8::appendEncoded (link, Chars::hash);
+    jam::String::appendDecimal (link, pageNumber);
+    jam::Codec::Utf8::appendEncoded (link, Chars::closeParen);
+    return link;
 }
 
-static juce::String getIndexEntry (const juce::String& term, const jam::Array<int>& numbers)
+static jam::String getIndexEntry (std::string_view term, const jam::Array<int>& numbers)
 {
-    juce::String text;
-
-    text << Chars::dash << Chars::space << term << Chars::colon;
+    jam::String text;
+    jam::Codec::Utf8::appendEncoded (text, Chars::dash);
+    jam::Codec::Utf8::appendEncoded (text, Chars::space);
+    text.append (term);
+    jam::Codec::Utf8::appendEncoded (text, Chars::colon);
 
     for (int index { 0 }; index < numbers.size(); ++index)
     {
         if (index > 0)
-            text << Chars::comma;
+            jam::Codec::Utf8::appendEncoded (text, Chars::comma);
 
-        text << Chars::space << getPageLink (juce::String (numbers.at (index)), numbers.at (index));
+        jam::Codec::Utf8::appendEncoded (text, Chars::space);
+        text.append (getPageLink (jam::String { numbers.at (index) }, numbers.at (index)));
     }
 
-    return text << Chars::newline;
+    jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+    return text;
 }
 
-juce::String getCoverText (const juce::NamedValueSet& properties)
+jam::String getCoverText (const juce::NamedValueSet& properties)
 {
-    juce::String text;
+    jam::String text;
 
-    if (properties.contains (Id::title))
+    if (properties.contains (Id::title.toJuceIdentifier()))
     {
-        if (properties.contains (Id::coverImage))
-            text << Chars::exclamation << Chars::openBracket << Chars::closeBracket << Chars::openParen
-                 << properties[Id::coverImage].toString() << Chars::closeParen << Chars::newline << Chars::newline;
+        if (properties.contains (Id::coverImage.toJuceIdentifier()))
+        {
+            jam::Codec::Utf8::appendEncoded (text, Chars::exclamation);
+            jam::Codec::Utf8::appendEncoded (text, Chars::openBracket);
+            jam::Codec::Utf8::appendEncoded (text, Chars::closeBracket);
+            jam::Codec::Utf8::appendEncoded (text, Chars::openParen);
+            text.append (jam::String { properties[Id::coverImage.toJuceIdentifier()].toString() });
+            jam::Codec::Utf8::appendEncoded (text, Chars::closeParen);
+            jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+            jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+        }
 
-        text << Chars::hash << Chars::space << properties[Id::title].toString() << Chars::newline << Chars::newline
-             << properties[Id::subtitle].toString();
+        jam::Codec::Utf8::appendEncoded (text, Chars::hash);
+        jam::Codec::Utf8::appendEncoded (text, Chars::space);
+        text.append (jam::String { properties[Id::title.toJuceIdentifier()].toString() });
+        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+        text.append (jam::String { properties[Id::subtitle.toJuceIdentifier()].toString() });
     }
 
     return text;
 }
 
-juce::String getContentsText (const juce::NamedValueSet& properties,
-                              const jam::Array<const jam::Document::Element*>& headings,
-                              const jam::HashMap<const jam::Document::Element*, int>& pageNumbers)
+jam::String getContentsText (const juce::NamedValueSet& properties,
+                             const jam::Array<const jam::Document::Element*>& headings,
+                             const jam::HashMap<const jam::Document::Element*, int>& pageNumbers)
 {
     static constexpr int defaultDepth { 3 };
     static constexpr int indentWidth { 3 };
-    juce::String text;
+    jam::String text;
 
     if (jam::MarkdownDocument::isEnabled (properties, Id::toc))
     {
-        const auto depth { static_cast<int> (properties.getWithDefault (Id::tocDepth, defaultDepth)) };
+        const auto depth { static_cast<int> (properties.getWithDefault (Id::tocDepth.toJuceIdentifier(), defaultDepth)) };
         auto minimumLevel { std::numeric_limits<int>::max() };
 
         for (const auto* heading : headings)
             minimumLevel = juce::jmin (minimumLevel, *heading->get<int> (Id::level));
 
-        text << Chars::hash << Chars::space << properties.getWithDefault (Id::tocTitle, text::English::tableOfContents).toString() << Chars::newline << Chars::newline;
+        jam::Codec::Utf8::appendEncoded (text, Chars::hash);
+        jam::Codec::Utf8::appendEncoded (text, Chars::space);
+        text.append (jam::String { properties.getWithDefault (Id::tocTitle.toJuceIdentifier(), text::English::tableOfContents).toString() });
+        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
 
         for (const auto* heading : headings)
         {
             const auto level { *heading->get<int> (Id::level) };
 
             if (level <= depth and pageNumbers.contains (heading) and not heading->get<jam::Document::Identifiers> (Id::classes)->contains (Id::unlisted))
-                text << juce::String::repeatedString (juce::String::charToString (Chars::space), indentWidth * (level - minimumLevel)) << Chars::dash << Chars::space
-                     << getPageLink ((heading->get<juce::String> (Id::number, juce::String {}) + juce::String::charToString (Chars::space) + *heading->get<juce::String> (Id::id)).trim(), pageNumbers.at (heading)) << Chars::space << pageNumbers.at (heading) << Chars::newline;
+            {
+                for (int space { 0 }; space < indentWidth * (level - minimumLevel); ++space)
+                    jam::Codec::Utf8::appendEncoded (text, Chars::space);
+
+                jam::Codec::Utf8::appendEncoded (text, Chars::dash);
+                jam::Codec::Utf8::appendEncoded (text, Chars::space);
+                text.append (getPageLink ((heading->get<jam::String> (Id::number, jam::String {}) + jam::String::charToString (Chars::space) + *heading->get<jam::String> (Id::id)).trim(), pageNumbers.at (heading)));
+                jam::Codec::Utf8::appendEncoded (text, Chars::space);
+                jam::String::appendDecimal (text, pageNumbers.at (heading));
+                jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+            }
         }
     }
 
     return text;
 }
 
-jam::HashMap<juce::String, jam::Array<int>> getTermPages (const juce::NamedValueSet& properties,
-                                                          const jam::Document::Element& root,
-                                                          const jam::TextEditor& body,
-                                                          const jam::HashMap<int, int>& rowPages)
+jam::HashMap<jam::String, jam::Array<int>> getTermPages (const juce::NamedValueSet& properties,
+                                                         const jam::Document::Element& root,
+                                                         const jam::TextEditor& body,
+                                                         const jam::HashMap<int, int>& rowPages)
 {
-    jam::HashMap<juce::String, jam::Array<int>> termPages;
+    jam::HashMap<jam::String, jam::Array<int>> termPages;
 
-    if (const auto* terms { properties[Id::index].getArray() })
+    if (const auto* terms { properties[Id::index.toJuceIdentifier()].getArray() })
         for (const auto& term : *terms)
         {
-            auto& numbers { termPages[term.toString()] };
+            const jam::String termText { term.toString() };
+            auto& numbers { termPages[termText] };
 
-            root.applyFunctionRecursively ([&numbers, &term, &body, &rowPages] (const jam::Document::Element& block)
+            root.applyFunctionRecursively ([&numbers, &termText, &body, &rowPages] (const jam::Document::Element& block)
             {
                 if (block.contains (Id::type)
                     and (*block.get<int> (Id::type) == map::BlockType::paragraph or *block.get<int> (Id::type) == map::BlockType::heading)
-                    and block.getAllSubText().containsIgnoreCase (term.toString()))
+                    and block.getAllSubText().containsIgnoreCase (termText))
                 {
                     const auto row { body.getRowNumber (block) };
 
@@ -106,10 +142,10 @@ jam::HashMap<juce::String, jam::Array<int>> getTermPages (const juce::NamedValue
     return termPages;
 }
 
-juce::String getIndexText (const jam::HashMap<juce::String, jam::Array<int>>& termPages)
+jam::String getIndexText (const jam::HashMap<jam::String, jam::Array<int>>& termPages)
 {
     jam::Strings terms;
-    juce::String text;
+    jam::String text;
     auto group { Chars::nullCharacter };
 
     for (const auto& [term, numbers] : termPages)
@@ -118,17 +154,32 @@ juce::String getIndexText (const jam::HashMap<juce::String, jam::Array<int>>& te
     terms.sort (true);
 
     if (terms.size() > 0)
-        text << Chars::hash << Chars::space << text::English::index << Chars::newline << Chars::newline;
+    {
+        jam::Codec::Utf8::appendEncoded (text, Chars::hash);
+        jam::Codec::Utf8::appendEncoded (text, Chars::space);
+        text.append (text::English::index);
+        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+    }
 
     for (const auto& term : terms)
     {
-        const auto letter { term.toUpperCase()[0] };
+        const auto upperTerm { term.toUpperCase() };
+        const auto letter { juce::CharPointer_UTF8 { upperTerm.c_str() }.getAndAdvance() };
 
         if (letter != group)
-            text << Chars::newline << Chars::hash << Chars::hash << Chars::space << letter << Chars::newline << Chars::newline;
+        {
+            jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+            jam::Codec::Utf8::appendEncoded (text, Chars::hash);
+            jam::Codec::Utf8::appendEncoded (text, Chars::hash);
+            jam::Codec::Utf8::appendEncoded (text, Chars::space);
+            jam::Codec::Utf8::appendEncoded (text, letter);
+            jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+            jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+        }
 
         group = letter;
-        text << getIndexEntry (term, termPages.at (term));
+        text.append (getIndexEntry (term, termPages.at (term)));
     }
 
     return text;

@@ -33,8 +33,8 @@ namespace map
 struct Page : public jam::Bimap<int>
 {
     Page() : jam::Bimap<int> { {
-            { a4,     juce::String::fromUTF8 ("a4") },
-            { letter, juce::String::fromUTF8 ("letter") },
+            { a4,     jam::String { "a4" } },
+            { letter, jam::String { "letter" } },
     } } {}
 
     enum value : int
@@ -94,10 +94,10 @@ inline constexpr jam::LookupTable<int, double, Page::letter + 1> pageHeights {
 struct PageType : public jam::Bimap<int>
 {
     PageType() : jam::Bimap<int> { {
-            { cover,     juce::String::fromUTF8 ("cover") },
-            { toc,       juce::String::fromUTF8 ("toc") },
-            { index,     juce::String::fromUTF8 ("index") },
-            { backCover, juce::String::fromUTF8 ("back-cover") },
+            { cover,     jam::String { "cover" } },
+            { toc,       jam::String { "toc" } },
+            { index,     jam::String { "index" } },
+            { backCover, jam::String { "back-cover" } },
     } } {}
 
     enum value : int

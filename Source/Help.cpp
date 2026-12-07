@@ -1,6 +1,6 @@
 #include "Help.h"
 
-void printHelp (const juce::String& helpText)
+void printHelp (std::string_view helpText)
 {
     jam::SharedInstance<jam::SharedDocuments> documents { std::in_place };
     jam::Typeface typeface;
@@ -16,7 +16,7 @@ void printHelp (const juce::String& helpText)
     jam::TextEditor component;
     component.setLookAndFeel (&styleMarkdown);
     component.setBounds (0, 0, columnWidth, 0);
-    component.setDocument (std::move (*jam::MarkdownDocument::parse (helpText, juce::String { files::help })));
+    component.setDocument (std::move (*jam::MarkdownDocument::parse (helpText, jam::String { files::help })));
 
     const auto rows { component.getViewedComponent()->getHeight() };
 

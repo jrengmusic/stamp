@@ -16,7 +16,7 @@ namespace manual
  * @param properties  Properties of the metadata block of the manual.
  * @return The cover text; empty when the properties hold no `title`.
  */
-juce::String getCoverText (const juce::NamedValueSet& properties);
+jam::String getCoverText (const juce::NamedValueSet& properties);
 
 /**
  * @brief Returns the markdown text of the table of contents.
@@ -31,7 +31,7 @@ juce::String getCoverText (const juce::NamedValueSet& properties);
  * @param pageNumbers  Page number of each heading.
  * @return The contents text; empty unless the property `toc` is `true`.
  */
-juce::String getContentsText (const juce::NamedValueSet& properties,
+jam::String getContentsText (const juce::NamedValueSet& properties,
                               const jam::Array<const jam::Document::Element*>& headings,
                               const jam::HashMap<const jam::Document::Element*, int>& pageNumbers);
 
@@ -47,7 +47,7 @@ juce::String getContentsText (const juce::NamedValueSet& properties,
  * @param rowPages    Page number of each row.
  * @return The page numbers of each term, in ascending order without repeats.
  */
-jam::HashMap<juce::String, jam::Array<int>> getTermPages (const juce::NamedValueSet& properties,
+jam::HashMap<jam::String, jam::Array<int>> getTermPages (const juce::NamedValueSet& properties,
                                                           const jam::Document::Element& root,
                                                           const jam::TextEditor& body,
                                                           const jam::HashMap<int, int>& rowPages);
@@ -61,7 +61,7 @@ jam::HashMap<juce::String, jam::Array<int>> getTermPages (const juce::NamedValue
  * @param termPages  Page numbers of each term.
  * @return The index text; empty when there is no term.
  */
-juce::String getIndexText (const jam::HashMap<juce::String, jam::Array<int>>& termPages);
+jam::String getIndexText (const jam::HashMap<jam::String, jam::Array<int>>& termPages);
 
 /**
  * @brief Returns the row range of each chapter.
@@ -120,7 +120,7 @@ juce::NamedValueSet getPageStrings (const juce::NamedValueSet& properties,
  */
 void paintMarginBoxes (juce::Graphics& g,
                        const juce::ValueTree& pageStyle,
-                       const juce::Identifier& pageType,
+                       const jam::Identifier& pageType,
                        juce::Rectangle<float> page,
                        float margin,
                        int pageNumber,
