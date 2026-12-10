@@ -192,10 +192,10 @@ Every field is the literal file name of an embedded resource.
 | @user-module | jam_graphics          | Graphics utilities, blur, shadows, colours, fonts, mesh                                          |
 | @user-module | jam_pdf               | Clean-room PDF document model, writer and graphics context                                       |
 | @user-module | jam_data_structures   | ValueTree management and data model utilities — model, parameters                                |
-| @user-module | jam_animation         | Foundation animation classes (Animator, AnimationBase, AnimationScrollingText)                   |
+| @user-module | jam_animation         | Foundation animation classes (AnimationBase, AnimationScrollingText)                             |
 | @user-module | jam_web               | HTML authored-subset and CSS Syntax Level 3 subset tokenizers and parsers                        |
-| @user-module | jam_style             | JAM Style — LookAndFeel base + ColourScheme-backed colour registry                               |
-| @user-module | jam_gui               | GUI foundation — Window, Modal, Glass                                                            |
+| @user-module | jam_style             | JAM Style — colour, font, icon and metric ids                                                    |
+| @user-module | jam_gui               | GUI foundation — Component, Window, widgets and style                                            |
 | @user-module | jam_document          | Universal line break and reflow (UAX #14)                                                        |
 | @user-module | jam_markdown          | Clean-room native CommonMark + GFM markdown parsing and rendering                                |
 | @user-module | jam_mermaid_diagram   | Clean-room native mermaid diagram parsing over jam::Document producing the semantic Element tree |

@@ -70,7 +70,7 @@ static jam::HashMap<int, int> getRowPages (const jam::Array<juce::Range<int>>& p
     for (const auto& rows : pages)
     {
         for (int row { rows.getStart() }; row < rows.getEnd(); ++row)
-            rowPages.addOrReplace (row, pageNumber);
+            rowPages.set (row, pageNumber);
 
         ++pageNumber;
     }
@@ -89,25 +89,25 @@ static jam::HashMap<const jam::Document::Element*, int> getPageNumbers (const ja
         const auto row { body.getRowNumber (*heading) };
 
         if (rowPages.contains (row))
-            pageNumbers.addOrReplace (heading, rowPages.at (row));
+            pageNumbers.set (heading, rowPages.at (row));
     }
 
     return pageNumbers;
 }
 
-static std::unique_ptr<jam::TextEditor> getContents (const juce::NamedValueSet& properties,
-                                                            const jam::Array<const jam::Document::Element*>& headings,
-                                                            const jam::TextEditor& body,
-                                                            const jam::Array<juce::Range<int>>& bodyPages,
-                                                            int pageIndex,
-                                                            const juce::File& inputFile,
-                                                            juce::Rectangle<float> content)
+static std::unique_ptr<jam::TextEditor> getContents (const jam::Properties<jam::PropertyValue>& properties,
+                                                     const jam::Array<const jam::Document::Element*>& headings,
+                                                     const jam::TextEditor& body,
+                                                     const jam::Array<juce::Range<int>>& bodyPages,
+                                                     int pageIndex,
+                                                     const juce::File& inputFile,
+                                                     juce::Rectangle<float> content)
 {
     const auto component { getComponent (manual::getContentsText (properties, headings, getPageNumbers (body, headings, getRowPages (bodyPages, pageIndex + 1))), inputFile, content) };
     const auto pages (getSectionPages (*component, content.getHeight()));
     auto contents { getComponent (manual::getContentsText (properties, headings, getPageNumbers (body, headings, getRowPages (bodyPages, pageIndex + pages.size() + 1))), inputFile, content) };
 
-    jassert (getSectionPages (*contents, content.getHeight()).size() == pages.size());
+    assert (getSectionPages (*contents, content.getHeight()).size() == pages.size() and "getContents: the contents keep the section page count of the first pass");
 
     return contents;
 }
@@ -126,11 +126,12 @@ static const jam::Identifier& getElementSheet()
     return elementSheet;
 }
 
-static int addSectionPages (jam::PdfDocument& document,
+static int addSectionPages (const jam::StyleSheet& style,
+                            jam::PdfDocument& document,
                             jam::TextEditor& component,
                             const jam::Array<juce::Range<int>>& pages,
                             const jam::Identifier& pageType,
-                            const juce::NamedValueSet& properties,
+                            const jam::Properties<jam::PropertyValue>& properties,
                             const jam::Array<const jam::Document::Element*>& headings,
                             juce::Rectangle<float> page,
                             float margin,
@@ -142,10 +143,10 @@ static int addSectionPages (jam::PdfDocument& document,
 
         {
             jam::PdfLowLevelGraphicsContext context { document, page.getWidth(), page.getHeight() };
-            juce::Graphics g { context };
+            jam::Graphics g { context };
 
             g.fillAll (component.findColour (map::ColourId::markdownBackgroundColourId));
-            manual::paintMarginBoxes (g, jam::StyleManager::getInstance()->getConfig (getPageSheet()), pageType, page, margin, pageNumber, manual::getPageStrings (properties, headings, component, jam::StyleManager::getInstance()->getConfig (getElementSheet()), rows));
+            manual::paintMarginBoxes (style, g, style.getConfig (getPageSheet()), pageType, page, margin, pageNumber, manual::getPageStrings (properties, headings, component, style.getConfig (getElementSheet()), rows));
             g.addTransform (juce::AffineTransform::translation (margin, margin));
             component.paintPage (g, rows);
         }
@@ -157,13 +158,14 @@ static int addSectionPages (jam::PdfDocument& document,
     return pageIndex;
 }
 
-static void addPages (jam::PdfDocument& document,
+static void addPages (const jam::StyleSheet& style,
+                      jam::PdfDocument& document,
                       jam::MarkdownDocument&& markdown,
-                      const juce::NamedValueSet& properties,
+                      const jam::Properties<jam::PropertyValue>& properties,
                       const juce::File& inputFile)
 {
-    const auto area { getPageArea (jam::StyleManager::getInstance()->getConfig (getPageSheet())) };
-    const auto margin { static_cast<float> (jam::StyleManager::getInstance()->getConfig (getPageSheet()).getProperty (Id::margin.toJuceIdentifier())) };
+    const auto area { getPageArea (style.getConfig (getPageSheet())) };
+    const auto margin { static_cast<float> (style.getConfig (getPageSheet()).getProperty (Id::margin.toJuceIdentifier())) };
     const auto content { area.reduced (margin) };
     const jam::Identifier backCover { map::PageType::getInstance()->get (map::PageType::backCover) };
     jam::Array<const jam::Document::Element*> headings;
@@ -174,18 +176,18 @@ static void addPages (jam::PdfDocument& document,
 
     const auto* root { markdown.getRoot() };
     const auto body { getComponent (std::move (markdown), content) };
-    const auto chapters (manual::getChapterRows (*root, *body, jam::StyleManager::getInstance()->getConfig (getElementSheet())));
+    const auto chapters (manual::getChapterRows (*root, *body, style.getConfig (getElementSheet())));
     const auto bodyPages (getBodyPages (*body, chapters, headings, content.getHeight(), Id::none));
     const auto cover { getComponent (manual::getCoverText (properties), inputFile, content) };
     const auto coverPages (getSectionPages (*cover, content.getHeight()));
     const auto contents { getContents (properties, headings, *body, bodyPages, coverPages.size(), inputFile, content) };
     const auto index { getComponent (manual::getIndexText (manual::getTermPages (properties, *root, *body, getRowPages (bodyPages, coverPages.size() + getSectionPages (*contents, content.getHeight()).size() + 1))), inputFile, content) };
 
-    auto pageIndex { addSectionPages (document, *cover, coverPages, jam::Identifier { map::PageType::getInstance()->get (map::PageType::cover) }, properties, {}, area, margin, 0) };
-    pageIndex = addSectionPages (document, *contents, getSectionPages (*contents, content.getHeight()), jam::Identifier { map::PageType::getInstance()->get (map::PageType::toc) }, properties, {}, area, margin, pageIndex);
-    pageIndex = addSectionPages (document, *body, bodyPages, Id::none, properties, headings, area, margin, pageIndex);
-    pageIndex = addSectionPages (document, *index, getSectionPages (*index, content.getHeight()), jam::Identifier { map::PageType::getInstance()->get (map::PageType::index) }, properties, {}, area, margin, pageIndex);
-    addSectionPages (document, *body, getBodyPages (*body, chapters, headings, content.getHeight(), backCover), backCover, properties, headings, area, margin, pageIndex);
+    auto pageIndex { addSectionPages (style, document, *cover, coverPages, jam::Identifier { map::PageType::getInstance()->get (map::PageType::cover) }, properties, {}, area, margin, 0) };
+    pageIndex = addSectionPages (style, document, *contents, getSectionPages (*contents, content.getHeight()), jam::Identifier { map::PageType::getInstance()->get (map::PageType::toc) }, properties, {}, area, margin, pageIndex);
+    pageIndex = addSectionPages (style, document, *body, bodyPages, Id::none, properties, headings, area, margin, pageIndex);
+    pageIndex = addSectionPages (style, document, *index, getSectionPages (*index, content.getHeight()), jam::Identifier { map::PageType::getInstance()->get (map::PageType::index) }, properties, {}, area, margin, pageIndex);
+    addSectionPages (style, document, *body, getBodyPages (*body, chapters, headings, content.getHeight(), backCover), backCover, properties, headings, area, margin, pageIndex);
 }
 
 static bool writeDocument (const juce::File& inputFile, const juce::File& outputFile)
@@ -205,15 +207,17 @@ static bool writeDocument (const juce::File& inputFile, const juce::File& output
 
         sheetTrees.add (jam::Css::getValueTree (jam::Identifier::toType (Id::config), jam::Strings { files::styleSheet }));
 
-        if (properties.contains (css.toJuceIdentifier()))
-            sheetTrees.add (jam::Css::parse (jam::String { inputFile.getSiblingFile (properties[css.toJuceIdentifier()].toString()).loadFileAsString() })->getValueTree (jam::Identifier::toType (Id::config), Id::markdown));
+        if (properties.contains (css))
+            sheetTrees.add (jam::Css::parse (jam::String { inputFile.getSiblingFile (properties.get<jam::String> (css, jam::String {}).toJuceString()).loadFileAsString() })->getValueTree (jam::Identifier::toType (Id::config), Id::markdown));
 
-        jam::StyleManager styleManager { { BinaryData::fetcher }, jam::Css::getValueTree (jam::Identifier::toType (Id::config), sheetTrees) };
-        jam::StyleMarkdown styleMarkdown;
-        juce::LookAndFeel::setDefaultLookAndFeel (&styleMarkdown);
+        jam::StyleSheet styleSheet { { BinaryData::fetcher }, jam::Css::getValueTree (jam::Identifier::toType (Id::config), sheetTrees) };
+        jam::Desktop::getInstance().setDefaultStyle (&styleSheet);
+        jam::StyleMarkdown::registerStyle (styleSheet);
+        styleSheet.setAppearance (Id::light.toStringView());
 
         jam::PdfDocument document;
-        addPages (document, std::move (*markdown), properties, inputFile);
+        addPages (styleSheet, document, std::move (*markdown), properties, inputFile);
+        jam::Desktop::getInstance().setDefaultStyle (nullptr);
 
         return jam::PdfWriter {}.toFile (document, outputFile);
     }

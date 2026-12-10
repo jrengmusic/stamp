@@ -66,16 +66,20 @@ static jam::String getHeadingString (const jam::Identifier& tag,
 
 static jam::String getBoxText (const juce::ValueTree& box,
                                int pageNumber,
-                               const juce::NamedValueSet& strings)
+                               const jam::Properties<jam::String>& strings)
 {
     static const auto contentText {
         []
         {
-            jam::Function::Map<jam::Identifier, jam::Function::pointerCapacity, jam::String (const juce::var&, int, const juce::NamedValueSet&)> contentText;
+            jam::Function::Map<jam::Identifier, jam::Function::pointerCapacity, jam::String (const juce::var&, int, const jam::Properties<jam::String>&)> contentText;
 
-            contentText.add (Id::string, [] (const jam::Identifier&, const juce::var& argument, int, const juce::NamedValueSet& strings)
-                             { return jam::String { strings[juce::Identifier { argument.toString() }].toString() }; });
-            contentText.add (Id::counter, [] (const jam::Identifier&, const juce::var&, int number, const juce::NamedValueSet&)
+            contentText.add (Id::string, [] (const jam::Identifier&, const juce::var& argument, int, const jam::Properties<jam::String>& strings)
+                             {
+                                 const jam::Identifier name { jam::String { argument.toString() } };
+
+                                 return strings.contains (name) ? strings.at (name) : jam::String {};
+                             });
+            contentText.add (Id::counter, [] (const jam::Identifier&, const juce::var&, int number, const jam::Properties<jam::String>&)
                              { return jam::String { number }; });
             return contentText;
         }() };
@@ -91,7 +95,8 @@ static jam::String getBoxText (const juce::ValueTree& box,
     return {};
 }
 
-static void paintBoxBorder (juce::Graphics& g,
+static void paintBoxBorder (const jam::StyleSheet& style,
+                            jam::Graphics& g,
                             const juce::ValueTree& specific,
                             const juce::ValueTree& base,
                             const jam::Identifier& widthKey,
@@ -102,7 +107,7 @@ static void paintBoxBorder (juce::Graphics& g,
 
     if (thickness > 0.0f)
     {
-        g.setColour (jam::StyleManager::getInstance()->getColour (jam::Identifier { jam::String { getBoxProperty (specific, base, colourKey).toString() } }));
+        g.setColour (style.getColour (jam::Identifier { jam::String { getBoxProperty (specific, base, colourKey).toString() } }));
         g.fillRect (edge.withHeight (thickness));
     }
 }
@@ -127,37 +132,38 @@ jam::Array<juce::Range<int>> getChapterRows (const jam::Document::Element& root,
     return chapters;
 }
 
-juce::NamedValueSet getPageStrings (const juce::NamedValueSet& properties,
-                                    const jam::Array<const jam::Document::Element*>& headings,
-                                    const jam::TextEditor& body,
-                                    const juce::ValueTree& elementStyle,
-                                    juce::Range<int> rows)
+jam::Properties<jam::String> getPageStrings (const jam::Properties<jam::PropertyValue>& properties,
+                                             const jam::Array<const jam::Document::Element*>& headings,
+                                             const jam::TextEditor& body,
+                                             const juce::ValueTree& elementStyle,
+                                             juce::Range<int> rows)
 {
-    juce::NamedValueSet strings;
+    jam::Properties<jam::String> strings;
 
     for (const auto& record : elementStyle)
     {
         if (record.hasProperty (Id::stringSet.toJuceIdentifier()))
         {
-            const juce::Identifier name { record.getProperty (Id::stringSet.toJuceIdentifier()).toString() };
+            const jam::Identifier name { jam::String { record.getProperty (Id::stringSet.toJuceIdentifier()).toString() } };
 
             if (record.getType() == jam::Identifier::toType (Id::title).toJuceIdentifier())
-                strings.set (name, properties[Id::title.toJuceIdentifier()]);
+                strings.set (name, properties.get<jam::String> (Id::title, jam::String {}));
             else
-                strings.set (name, getHeadingString (jam::Identifier { record.getType() }, headings, body, rows).toJuceString());
+                strings.set (name, getHeadingString (jam::Identifier { record.getType() }, headings, body, rows));
         }
     }
 
     return strings;
 }
 
-void paintMarginBoxes (juce::Graphics& g,
+void paintMarginBoxes (const jam::StyleSheet& style,
+                       jam::Graphics& g,
                        const juce::ValueTree& pageStyle,
                        const jam::Identifier& pageType,
                        juce::Rectangle<float> page,
                        float margin,
                        int pageNumber,
-                       const juce::NamedValueSet& strings)
+                       const jam::Properties<jam::String>& strings)
 {
     const auto topArea { page.withHeight (margin).reduced (margin, 0.0f) };
     const auto bottomArea { page.withTrimmedTop (page.getHeight() - margin).reduced (margin, 0.0f) };
@@ -177,12 +183,12 @@ void paintMarginBoxes (juce::Graphics& g,
             if (jam::Identifier { jam::String { getBoxProperty (specific, base, Id::textTransform, Id::none.toString().toJuceString()).toString() } } == Id::uppercase)
                 display = display.toUpperCase();
 
-            g.setFont (jam::StyleManager::getInstance()->getFont (jam::Strings::getView (getBoxProperty (specific, base, Id::fontFamily).toString())).withHeight (static_cast<float> (getBoxProperty (specific, base, Id::fontSize))));
-            g.setColour (jam::StyleManager::getInstance()->getColour (jam::Identifier { jam::String { getBoxProperty (specific, base, Id::color).toString() } }));
-            g.drawText (display.toJuceString(), area, juce::Justification { map::marginBoxJustifications[index] }, false);
+            g.setFont (style.getFont (jam::Strings::getView (getBoxProperty (specific, base, Id::fontFamily).toString())).withHeight (static_cast<float> (getBoxProperty (specific, base, Id::fontSize))));
+            g.setColour (style.getColour (jam::Identifier { jam::String { getBoxProperty (specific, base, Id::color).toString() } }));
+            g.drawText (display, area, juce::Justification { map::marginBoxJustifications[index] }, false);
 
-            paintBoxBorder (g, specific, base, Id::borderBottomWidth, Id::borderBottomColor, area.withY (area.getBottom()));
-            paintBoxBorder (g, specific, base, Id::borderTopWidth, Id::borderTopColor, area);
+            paintBoxBorder (style, g, specific, base, Id::borderBottomWidth, Id::borderBottomColor, area.withY (area.getBottom()));
+            paintBoxBorder (style, g, specific, base, Id::borderTopWidth, Id::borderTopColor, area);
         }
     }
 }

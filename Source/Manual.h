@@ -16,7 +16,7 @@ namespace manual
  * @param properties  Properties of the metadata block of the manual.
  * @return The cover text; empty when the properties hold no `title`.
  */
-jam::String getCoverText (const juce::NamedValueSet& properties);
+jam::String getCoverText (const jam::Properties<jam::PropertyValue>& properties);
 
 /**
  * @brief Returns the markdown text of the table of contents.
@@ -31,7 +31,7 @@ jam::String getCoverText (const juce::NamedValueSet& properties);
  * @param pageNumbers  Page number of each heading.
  * @return The contents text; empty unless the property `toc` is `true`.
  */
-jam::String getContentsText (const juce::NamedValueSet& properties,
+jam::String getContentsText (const jam::Properties<jam::PropertyValue>& properties,
                               const jam::Array<const jam::Document::Element*>& headings,
                               const jam::HashMap<const jam::Document::Element*, int>& pageNumbers);
 
@@ -47,7 +47,7 @@ jam::String getContentsText (const juce::NamedValueSet& properties,
  * @param rowPages    Page number of each row.
  * @return The page numbers of each term, in ascending order without repeats.
  */
-jam::HashMap<jam::String, jam::Array<int>> getTermPages (const juce::NamedValueSet& properties,
+jam::HashMap<jam::String, jam::Array<int>> getTermPages (const jam::Properties<jam::PropertyValue>& properties,
                                                           const jam::Document::Element& root,
                                                           const jam::TextEditor& body,
                                                           const jam::HashMap<int, int>& rowPages);
@@ -94,11 +94,11 @@ jam::Array<juce::Range<int>> getChapterRows (const jam::Document::Element& root,
  * @param rows          Half-open row range of the page.
  * @return The strings, keyed by name.
  */
-juce::NamedValueSet getPageStrings (const juce::NamedValueSet& properties,
-                                    const jam::Array<const jam::Document::Element*>& headings,
-                                    const jam::TextEditor& body,
-                                    const juce::ValueTree& elementStyle,
-                                    juce::Range<int> rows);
+jam::Properties<jam::String> getPageStrings (const jam::Properties<jam::PropertyValue>& properties,
+                                             const jam::Array<const jam::Document::Element*>& headings,
+                                             const jam::TextEditor& body,
+                                             const juce::ValueTree& elementStyle,
+                                             juce::Range<int> rows);
 
 /**
  * @brief Paints the six page-margin boxes of one page.
@@ -118,11 +118,12 @@ juce::NamedValueSet getPageStrings (const juce::NamedValueSet& properties,
  * @param pageNumber  Number of the page.
  * @param strings     Named strings of the page from getPageStrings().
  */
-void paintMarginBoxes (juce::Graphics& g,
+void paintMarginBoxes (const jam::StyleSheet& style,
+                       jam::Graphics& g,
                        const juce::ValueTree& pageStyle,
                        const jam::Identifier& pageType,
                        juce::Rectangle<float> page,
                        float margin,
                        int pageNumber,
-                       const juce::NamedValueSet& strings);
+                       const jam::Properties<jam::String>& strings);
 }// namespace manual

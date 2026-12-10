@@ -845,6 +845,17 @@
 }
 
 .metrics {
+    scrollBarThickness: 1em;
+    scrollBarContentGap: 0em;
+    --ScrollBar--thumbOverBrightness: 0.25;
+    --ScrollBar--thumbCornerSize: 4;
+    --ScrollBar--thumbInset: 1;
+    --ScrollBar--thumbSizeRatio: 2;
+    --TextEditor--caretThickness: 2;
+    --TextEditor--caretBarRatio: 0.25;
+    --TextEditor--statusBarPaddingCells: 2;
+    --PaneComponent--cellLabelInset: 2;
+    --PaneComponent--cellLabelGap: 1;
     fontSize: 16;
     lineHeight: 1.5em;
     heading1Size: 1.618em;
