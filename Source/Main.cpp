@@ -201,7 +201,7 @@ static bool writeDocument (const juce::File& inputFile, const juce::File& output
     if (auto markdown { jam::MarkdownDocument::parse (jam::String { inputFile.loadFileAsString() }, jam::String { inputFile.getFullPathName() }) }; markdown != nullptr)
     {
         const auto properties (markdown->getProperties());
-        juce::Array<jam::Model> sheetTrees;
+        jam::Array<jam::Model> sheetTrees;
 
         sheetTrees.add (jam::Css::getOrCreate (jam::Identifier { files::pageStyleSheet })->getValueTree (jam::Identifier::toType (Id::config), Id::markdown));
 

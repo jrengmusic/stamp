@@ -1,5 +1,36 @@
 # SPRINT-LOG
 
+## Sprint 11: Update `stamp` for Detached `jam_web` `jam::Array<jam::Model>` ✅
+
+**Date:** 2026-12-12
+**Duration:** 00:05 (`jam/carol/SPRINT-LOG.md` Sprint 207 is the primary record)
+
+### Agents Participated
+- CONDUCTOR: updated `Main.cpp:204` from `juce::Array<jam::Model>` to `jam::Array<jam::Model>`, verified pre-audit and post-audit Release builds via Instrumentalist, and logged Sprint 11.
+- Instrumentalist (`caroline`): ran `cast cast/spell.md --no-sign` (pre-audit 100.2s and 53.1s, post-audit 54.2s, 0 errors, 0 warnings).
+
+### Files Modified (1 total)
+- `Source/Main.cpp:204` — changed `sheetTrees` from `juce::Array<jam::Model>` to `jam::Array<jam::Model>` to match detached `jam::Css::getValueTree`.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- Kept `stamp` building cleanly after `jam_web` and `jam_document` detached from `juce_core`.
+
+### State for Continuation
+- None — sprint fully closed, nothing open.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
+---
+
 ## Sprint 10: Wire `jam_events` in `stamp` for Detached `jam_data_structures` ✅
 
 **Date:** 2026-12-11
