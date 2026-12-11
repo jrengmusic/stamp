@@ -188,6 +188,7 @@ Every field is the literal file name of an embedded resource.
 | root         | name                  | description                                                                                      |
 +==============+=======================+==================================================================================================+
 | @user-module | jam_core              | JAM Core                                                                                         |
+| @user-module | jam_events            | Clean-room MessageManager, Timer, MessageUpdater, ChangeBroadcaster, and IPC                     |
 | @user-module | jam_freetype          | Vendored FreeType font rasterization library                                                     |
 | @user-module | jam_graphics          | Graphics utilities, blur, shadows, colours, fonts, mesh                                          |
 | @user-module | jam_pdf               | Clean-room PDF document model, writer and graphics context                                       |
