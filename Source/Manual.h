@@ -77,7 +77,7 @@ jam::String getIndexText (const jam::HashMap<jam::String, jam::Array<int>>& term
  */
 jam::Array<juce::Range<int>> getChapterRows (const jam::Document::Element& root,
                                              const jam::TextEditor& body,
-                                             const juce::ValueTree& elementStyle);
+                                             const jam::Model& elementStyle);
 
 /**
  * @brief Returns the named strings that the margin boxes of one page show.
@@ -97,7 +97,7 @@ jam::Array<juce::Range<int>> getChapterRows (const jam::Document::Element& root,
 jam::Properties<jam::String> getPageStrings (const jam::Properties<jam::PropertyValue>& properties,
                                              const jam::Array<const jam::Document::Element*>& headings,
                                              const jam::TextEditor& body,
-                                             const juce::ValueTree& elementStyle,
+                                             const jam::Model& elementStyle,
                                              juce::Range<int> rows);
 
 /**
@@ -120,7 +120,7 @@ jam::Properties<jam::String> getPageStrings (const jam::Properties<jam::Property
  */
 void paintMarginBoxes (const jam::StyleSheet& style,
                        jam::Graphics& g,
-                       const juce::ValueTree& pageStyle,
+                       const jam::Model& pageStyle,
                        const jam::Identifier& pageType,
                        juce::Rectangle<float> page,
                        float margin,

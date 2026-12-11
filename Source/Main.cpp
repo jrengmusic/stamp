@@ -25,9 +25,9 @@ static std::unique_ptr<jam::TextEditor> getComponent (std::string_view text, con
     return getComponent (std::move (*jam::MarkdownDocument::parse (text, jam::String { inputFile.getFullPathName() })), content);
 }
 
-static juce::Rectangle<float> getPageArea (const juce::ValueTree& pageStyle)
+static juce::Rectangle<float> getPageArea (const jam::Model& pageStyle)
 {
-    const auto page { map::Page::getInstance()->get (jam::String { pageStyle.getProperty (Id::size.toJuceIdentifier()).toString() }.toLowerCase()) };
+    const auto page { map::Page::getInstance()->get (jam::PropertyConvert::toString (pageStyle.getProperty (Id::size)).toLowerCase()) };
 
     return { static_cast<float> (map::pageWidths[page]), static_cast<float> (map::pageHeights[page]) };
 }
@@ -165,7 +165,7 @@ static void addPages (const jam::StyleSheet& style,
                       const juce::File& inputFile)
 {
     const auto area { getPageArea (style.getConfig (getPageSheet())) };
-    const auto margin { static_cast<float> (style.getConfig (getPageSheet()).getProperty (Id::margin.toJuceIdentifier())) };
+    const auto margin { jam::PropertyConvert::toFloat (style.getConfig (getPageSheet()).getProperty (Id::margin)) };
     const auto content { area.reduced (margin) };
     const jam::Identifier backCover { map::PageType::getInstance()->get (map::PageType::backCover) };
     jam::Array<const jam::Document::Element*> headings;
@@ -201,7 +201,7 @@ static bool writeDocument (const juce::File& inputFile, const juce::File& output
     if (auto markdown { jam::MarkdownDocument::parse (jam::String { inputFile.loadFileAsString() }, jam::String { inputFile.getFullPathName() }) }; markdown != nullptr)
     {
         const auto properties (markdown->getProperties());
-        juce::Array<juce::ValueTree> sheetTrees;
+        juce::Array<jam::Model> sheetTrees;
 
         sheetTrees.add (jam::Css::getOrCreate (jam::Identifier { files::pageStyleSheet })->getValueTree (jam::Identifier::toType (Id::config), Id::markdown));
 

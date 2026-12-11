@@ -1,5 +1,39 @@
 # SPRINT-LOG
 
+## Sprint 9: Migrate `stamp` From `juce::ValueTree` to `jam::Model` ✅
+
+**Date:** 2026-12-11
+**Duration:** 00:30 (`jam/carol/SPRINT-LOG.md` Sprint 202 is the primary record)
+
+### Agents Participated
+- CONDUCTOR: identified Sprint 201 `ValueTree` → `jam::Model` drift during `jam_core` canary verification, caught missing `jam::PropertyConvert::` qualification under Design by Contract Filter, verified Release build via Instrumentalist, and logged the sprint.
+- Engineer (`claude` headless worker): migrated `Main.cpp`, `Manual.h`, and `ManualPages.cpp` from `juce::ValueTree` to `jam::Model` and `jam::PropertyConvert`.
+- Instrumentalist (`caroline`): ran Release verification build (`cast cast/spell.md --no-sign`).
+
+### Files Modified (3 total)
+- `Source/Main.cpp:28-33,168,204-213` — replaced `juce::ValueTree` and `juce::Array<juce::ValueTree>` with `jam::Model` and `juce::Array<jam::Model>` using `jam::PropertyConvert`.
+- `Source/Manual.h:80,100,123` — changed `getChapterRows`, `getPageStrings`, and `paintMarginBoxes` parameters from `const juce::ValueTree&` to `const jam::Model&`.
+- `Source/ManualPages.cpp:7-190` — replaced `juce::ValueTree` / `juce::var` box helpers with `jam::Model` / `jam::PropertyValue` / `jam::PropertyConvert` and removed `.toJuceIdentifier()` calls.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- Fixed `stamp` compilation against clean-room `jam::Model` (`jam::Css::getValueTree` returning `jam::Model`). Release build (`cast cast/spell.md --no-sign`) exited 0 with 0 compiler errors and 0 compiler warnings.
+
+### State for Continuation
+- `stamp` is ready to serve as Stage-1 CLI canary once `jam_events`, `jam_graphics`, `jam_gui`, and `cast` JUCE-free codegen detach.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
+---
+
 ## Sprint 8: Build Against the jam Document Contract; Function::Map Signature in the Type ✅
 
 **Date:** 2026-11-14
