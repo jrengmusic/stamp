@@ -189,7 +189,6 @@ Every field is the literal file name of an embedded resource.
 +==============+=======================+==================================================================================================+
 | @user-module | jam_core              | JAM Core                                                                                         |
 | @user-module | jam_events            | Clean-room MessageManager, Timer, MessageUpdater, ChangeBroadcaster, and IPC                     |
-| @user-module | jam_freetype          | Vendored FreeType font rasterization library                                                     |
 | @user-module | jam_graphics          | Graphics utilities, blur, shadows, colours, fonts, mesh                                          |
 | @user-module | jam_pdf               | Clean-room PDF document model, writer and graphics context                                       |
 | @user-module | jam_data_structures   | ValueTree management and data model utilities — model, parameters                                |
@@ -242,8 +241,6 @@ Every field is the literal file name of an embedded resource.
 +============+==========================================================+===========================================+
 | userModule | @user-module                                             | User module root, for #include resolution |
 | generated  | @generated                                               | Generated headers                         |
-| freetype   | `${CAST_USER_MODULE_PATH}/jam_freetype/freetype/include` |                                           |
-| harfbuzz   | `${CAST_JUCE_PATH}/modules/juce_graphics/fonts/harfbuzz` |                                           |
 +------------+----------------------------------------------------------+-------------------------------------------+
 
 ## binary
