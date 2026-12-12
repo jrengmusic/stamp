@@ -1,5 +1,38 @@
 # SPRINT-LOG
 
+## Sprint 12: Replace `juce_add_binary_data` With `cast --binary` ✅
+
+**Date:** 2026-12-12
+**Duration:** 00:15 (`jam/carol/SPRINT-LOG.md` Sprint 210 is the primary record)
+
+### Agents Participated
+- CONDUCTOR: planned and validated `cast/cmake.cast` cutover from `juce_add_binary_data` to `cast --binary`, validated `@Auditor` Slice 3 findings, verified post-audit Release build via Instrumentalist, and logged Sprint 12.
+- Engineer (`claude` headless worker, `haiku`): updated `cast/cmake.cast:140-151` to invoke `cast --binary` with `JUCE_TARGET_HAS_BINARY_DATA=1` and both `BinaryData.cpp` and `BinaryData.h` listed as outputs/sources.
+- Auditor (`claude` headless worker, `opus`): audited `cast/cmake.cast` cutover (Slice 3).
+- Instrumentalist (`caroline`): ran post-audit Release verification build (`cast cast/spell.md --no-sign`, 57.3s, 0 errors, 0 warnings).
+
+### Files Modified (1 total)
+- `cast/cmake.cast:140-151` — replaced `juce_add_binary_data` with `cast --binary` custom command and `BinaryData` static library.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- Removed `stamp`'s `juce_add_binary_data` (`juceaide`) dependency; verified clean Release build with 0 errors and 0 warnings.
+
+### State for Continuation
+- None — sprint fully closed, nothing open.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
+---
+
 ## Sprint 11: Update `stamp` for Detached `jam_web` `jam::Array<jam::Model>` ✅
 
 **Date:** 2026-12-12

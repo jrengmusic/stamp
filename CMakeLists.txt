@@ -314,11 +314,18 @@ ${CMAKE_CURRENT_SOURCE_DIR}/Source/fonts/DisplayBold.ttf
 ${CMAKE_CURRENT_SOURCE_DIR}/Source/fonts/DisplayMonoBook.ttf
 )
 
-juce_add_binary_data(${PROJECT_NAME}_BinaryData
-    NAMESPACE "BinaryData"
-    SOURCES
-        ${CAST_BINARY_FILES}
+find_program(CAST_EXECUTABLE cast REQUIRED)
+set(CAST_BINARY_DATA_DIR "${CMAKE_CURRENT_BINARY_DIR}/jam_binarydata_${PROJECT_NAME}_BinaryData")
+add_custom_command(
+    OUTPUT "${CAST_BINARY_DATA_DIR}/BinaryData.h" "${CAST_BINARY_DATA_DIR}/BinaryData.cpp"
+    COMMAND "${CAST_EXECUTABLE}" --binary "${CAST_BINARY_DATA_DIR}" --namespace=BinaryData ${CAST_BINARY_FILES}
+    DEPENDS ${CAST_BINARY_FILES}
+    COMMENT "CAST: binary data (BinaryData)"
+    VERBATIM
 )
+add_library(${PROJECT_NAME}_BinaryData STATIC "${CAST_BINARY_DATA_DIR}/BinaryData.cpp" "${CAST_BINARY_DATA_DIR}/BinaryData.h")
+target_include_directories(${PROJECT_NAME}_BinaryData PUBLIC "${CAST_BINARY_DATA_DIR}")
+target_compile_definitions(${PROJECT_NAME}_BinaryData INTERFACE JUCE_TARGET_HAS_BINARY_DATA=1)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_BinaryData)
 
