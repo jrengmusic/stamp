@@ -154,8 +154,6 @@ Every field is the literal file name of an embedded resource.
 +-----------------------------+-----------------------------------------------+-------------------------------------------+
 | interproceduralOptimization | ON                                            | CMAKE_INTERPROCEDURAL_OPTIMIZATION        |
 +-----------------------------+-----------------------------------------------+-------------------------------------------+
-| qaDirectory                 | `$ENV{HOME}/Documents/Poems/dev/___builds___` | QA build archive root                     |
-+-----------------------------+-----------------------------------------------+-------------------------------------------+
 | repository                  | jrengmusic/stamp                              | GitHub repository of the release          |
 +-----------------------------+-----------------------------------------------+-------------------------------------------+
 | installerResourceDirectory  | ${CMAKE_SOURCE_DIR}/cast/installer/resources  | Installer artwork directory               |

@@ -178,8 +178,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 
     if(CAST_SIGN AND APPLE)
         string(TIMESTAMP CAST_BUILD_DATE "%Y-%m-%d" UTC)
-        set(CAST_QA_PATH :::qaDirectory:::)
-        set(CAST_QA_DIRECTORY "${CAST_QA_PATH}/${CAST_BUILD_DATE} ${PROJECT_NAME} v${PROJECT_VERSION} ${CAST_PACK_platform}")
         set(CAST_INSTALL_ROOT /opt)
 :::postinstall:::
         string(REPLACE ";" "," CAST_HOST_ARCHITECTURES "${CMAKE_OSX_ARCHITECTURES}")
@@ -195,8 +193,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 :::productsign:::
 :::notarize:::
 :::staple:::
-:::qa-directory:::
-:::qa-copy:::
             COMMENT "CAST: sign"
         )
     elseif(CAST_SIGN AND WIN32)
@@ -213,12 +209,14 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
     endif()
 endif()
 
-add_custom_command(TARGET post-build POST_BUILD
+if(CMAKE_BUILD_TYPE STREQUAL "Release" AND CAST_SIGN)
+    add_custom_command(TARGET post-build POST_BUILD
 :::install-directory:::
 :::install-copy:::
 :::install-rename:::
-    COMMENT "CAST: post-build"
-)
+        COMMENT "CAST: post-build"
+    )
+endif()
 
 message(STATUS "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 message(STATUS "CAST: ${PROJECT_NAME} configured")
@@ -297,14 +295,6 @@ COMMAND xcrun notarytool submit "${CAST_PACK_ARCHIVE}" --keychain-profile ":::no
 
 ```staple
 COMMAND xcrun stapler staple "${CAST_PACK_ARCHIVE}"
-```
-
-```qa-directory
-COMMAND ${CMAKE_COMMAND} -E make_directory "${CAST_QA_DIRECTORY}"
-```
-
-```qa-copy
-COMMAND ${CMAKE_COMMAND} -E copy "${CAST_PACK_ARCHIVE}" "${CAST_QA_DIRECTORY}/"
 ```
 
 ```install-directory
