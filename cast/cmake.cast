@@ -22,8 +22,6 @@ project(:::targetName:::
     DESCRIPTION ":::description:::"
 )
 
-message(STATUS "\n:::banner:::")
-
 execute_process(
     COMMAND git rev-parse --short HEAD
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -56,7 +54,7 @@ elseif(WIN32)
 endif()
 
 set(CAST_JUCE_PATH ":::jucePath:::")
-set(CAST_USER_MODULE_PATH ":::userModulePath:::")
+set(CAST_MODULE_PATH ":::modulePath:::")
 
 set(CAST_JUCE_VERSION :::juceVersion:::)
 
@@ -64,7 +62,7 @@ set(CAST_JUCE_VERSION :::juceVersion:::)
 
 :::[list]:::
 
-message(STATUS "CAST: user modules added from ${CAST_USER_MODULE_PATH}")
+message(STATUS "CAST: user modules added from ${CAST_MODULE_PATH}")
 
 :::juceTargetFunction:::(${PROJECT_NAME}
     PRODUCT_NAME ":::productName:::"
@@ -113,13 +111,13 @@ endif()
 
 if(MSVC)
     set_source_files_properties(
-        "${CAST_USER_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp"
+        "${CAST_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp"
         PROPERTIES COMPILE_FLAGS "/wd4005 /wd4804"
     )
 else()
     set_source_files_properties(
-        "${CAST_USER_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp"
-        "${CAST_USER_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.mm"
+        "${CAST_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp"
+        "${CAST_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.mm"
         PROPERTIES COMPILE_FLAGS "-Wno-macro-redefined"
     )
 endif()
