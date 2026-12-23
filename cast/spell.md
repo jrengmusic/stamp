@@ -28,32 +28,32 @@
 
 ## headers
 
-+----------------+------------------------------------------------------------------------------------------+-------------------------------------------+
-| file           | brief                                                                                    | description                               |
-+================+==========================================================================================+===========================================+
-| ProjectInfo.h  | ```                                                                                      | Product name, version, and source commit. |
-|                | @file ProjectInfo.h                                                                      |                                           |
-|                | @brief Project metadata — the generated ProjectInfo namespace.                           |                                           |
-|                | ```                                                                                      |                                           |
-+----------------+------------------------------------------------------------------------------------------+-------------------------------------------+
-| Page.h         | ```                                                                                      |                                           |
-|                | @file Page.h                                                                             |                                           |
-|                | @brief Page sizes, page types and margin box lookups — the generated map namespace.      |                                           |
-|                | ```                                                                                      |                                           |
-+----------------+------------------------------------------------------------------------------------------+-------------------------------------------+
-| Files.h        | ```                                                                                      |                                           |
-|                | @file Files.h                                                                            |                                           |
-|                | @brief Resource file names — the generated files namespace.                              |                                           |
-|                | ```                                                                                      |                                           |
-+----------------+------------------------------------------------------------------------------------------+-------------------------------------------+
-| CMakeLists.txt | ```                                                                                      |                                           |
-|                | @file CMakeLists.txt                                                                     |                                           |
-|                | @brief STAMP build manifest — a self-sufficient JAM console project.                     |                                           |
-|                |                                                                                          |                                           |
-|                | Generated from project-info.md and cast/signing.md; every value traces to one table row. |                                           |
-|                | Edit the table, run cast, then configure.                                                |                                           |
-|                | ```                                                                                      |                                           |
-+----------------+------------------------------------------------------------------------------------------+-------------------------------------------+
++----------------+------------------------------------------------------------------------------------------+---------------------------+
+| file           | brief                                                                                    | description               |
++================+==========================================================================================+===========================+
+| ProjectInfo.h  | ```                                                                                      | Product name and version. |
+|                | @file ProjectInfo.h                                                                      |                           |
+|                | @brief Project metadata — the generated ProjectInfo namespace.                           |                           |
+|                | ```                                                                                      |                           |
++----------------+------------------------------------------------------------------------------------------+---------------------------+
+| Page.h         | ```                                                                                      |                           |
+|                | @file Page.h                                                                             |                           |
+|                | @brief Page sizes, page types and margin box lookups — the generated map namespace.      |                           |
+|                | ```                                                                                      |                           |
++----------------+------------------------------------------------------------------------------------------+---------------------------+
+| Files.h        | ```                                                                                      |                           |
+|                | @file Files.h                                                                            |                           |
+|                | @brief Resource file names — the generated files namespace.                              |                           |
+|                | ```                                                                                      |                           |
++----------------+------------------------------------------------------------------------------------------+---------------------------+
+| CMakeLists.txt | ```                                                                                      |                           |
+|                | @file CMakeLists.txt                                                                     |                           |
+|                | @brief STAMP build manifest — a self-sufficient JAM console project.                     |                           |
+|                |                                                                                          |                           |
+|                | Generated from project-info.md and cast/signing.md; every value traces to one table row. |                           |
+|                | Edit the table, run cast, then configure.                                                |                           |
+|                | ```                                                                                      |                           |
++----------------+------------------------------------------------------------------------------------------+---------------------------+
 
 ## output
 

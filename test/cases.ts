@@ -102,7 +102,7 @@ const pngBitDepthOffset = 8;
 const pngColourTypeOffset = 9;
 const pngGreenOffset = 1;
 const pngBlueOffset = 2;
-const flowNodeCount = 40;
+const flowStepCount = 40;
 export const a4Size = { width: 595.276, height: 841.89 };
 const letterSize = { width: 612, height: 792 };
 
@@ -212,12 +212,12 @@ function getIndexText(): string
 
 function getFlowText(): string
 {
-    const nodeLines: string[] = [];
+    const stepLines: string[] = [];
 
-    for (let node = 1; node < flowNodeCount; ++node)
-        nodeLines.push(`    A${node}[Node ${node}] --> A${node + 1}[Node ${node + 1}]`);
+    for (let step = 1; step < flowStepCount; ++step)
+        stepLines.push(`    A${step}[Node ${step}] --> A${step + 1}[Node ${step + 1}]`);
 
-    return ["# Tall Diagram", "", "```mermaid", "flowchart TD", ...nodeLines, "```", ""].join("\n");
+    return ["# Tall Diagram", "", "```mermaid", "flowchart TD", ...stepLines, "```", ""].join("\n");
 }
 
 function createManualCase(name: string, manual: string, prepare?: (folder: string) => void): CliCase

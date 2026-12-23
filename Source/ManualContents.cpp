@@ -152,8 +152,7 @@ jam::HashMap<jam::String, jam::Array<int>> getTermPages (const jam::HashMap<jam:
 
                 root.applyFunctionRecursively ([&numbers, &term, &body, &rowPages] (const jam::Document::Element& block)
                 {
-                    if (block.contains (Id::type)
-                        and (*block.get<int> (Id::type) == map::BlockType::paragraph or *block.get<int> (Id::type) == map::BlockType::heading)
+                    if ((jam::MarkdownDocument::isHeading (block) or block.get<int> (Id::type, map::BlockType::document) == map::BlockType::paragraph)
                         and block.getAllSubText().containsIgnoreCase (term))
                     {
                         const auto row { body.getRowNumber (block) };

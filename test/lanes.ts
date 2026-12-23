@@ -490,7 +490,7 @@ const pdfOperations: Record<string, PdfOperation> = {
     },
 };
 
-function applyOperator(state: PdfContentState, groups: PdfOperatorGroups): void
+function setContentState(state: PdfContentState, groups: PdfOperatorGroups): void
 {
     const operands = groups.operands.trim().split(operandSeparatorPattern);
 
@@ -509,7 +509,7 @@ function getContentGlyphs(content: string, context: PdfContentContext, startMatr
     };
 
     for (const match of content.matchAll(pdfOperatorPattern))
-        applyOperator(state, match.groups as PdfOperatorGroups);
+        setContentState(state, match.groups as PdfOperatorGroups);
 
     return state.glyphs;
 }

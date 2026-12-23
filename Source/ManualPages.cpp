@@ -34,7 +34,7 @@ static jam::Array<int> getChapterStarts (const jam::Document::Element& root,
     rows.add (row);
 
     for (const auto* block : root)
-        if (block->contains (Id::type) and *block->get<int> (Id::type) == map::BlockType::heading)
+        if (jam::MarkdownDocument::isHeading (*block))
         {
             const auto text { jam::PropertyConvert::toString (elementStyle.getChildWithName (jam::Identifier::toType (block->id)).getProperty (jam::Identifier::toType (Id::breakBefore), jam::PropertyValue { Id::none.toString() })) };
 

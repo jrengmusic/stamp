@@ -11,7 +11,7 @@ static jam::Document::Elements getDiagrams (jam::Document::Element& block)
 
     for (auto* child : block)
     {
-        if (child->contains (Id::type) and *child->get<int> (Id::type) == map::BlockType::mermaid)
+        if (child->get<int> (Id::type, map::BlockType::document) == map::BlockType::mermaid)
             diagrams.add (child);
         else
             for (auto* nested : getDiagrams (*child))
@@ -71,13 +71,18 @@ static jam::Array<jam::Range<int>> getSectionPages (const jam::TextEditor& compo
     return component.getPageRows (contentHeight, { 0, component.getNumRows() });
 }
 
+static jam::Identifier getPageType (int pageType)
+{
+    return jam::Identifier { map::PageType::getInstance()->get (pageType) };
+}
+
 static jam::Array<jam::Range<int>> getBodyPages (const jam::TextEditor& body,
                                                  const jam::Array<jam::Range<int>>& chapters,
                                                  const jam::Array<const jam::Document::Element*>& headings,
                                                  float contentHeight,
                                                  const jam::Identifier& pageType)
 {
-    const jam::Identifier backCover { map::PageType::getInstance()->get (map::PageType::backCover) };
+    const auto backCover { getPageType (map::PageType::backCover) };
     jam::Array<jam::Range<int>> pages;
 
     for (const auto& chapter : chapters)
@@ -200,11 +205,11 @@ static void addPages (const jam::StyleSheet& style,
 {
     const auto margin { jam::PropertyConvert::toFloat (style.getConfig (getPageSheet()).getProperty (jam::Identifier::toType (Id::margin))) };
     const auto content { area.reduced (margin) };
-    const jam::Identifier backCover { map::PageType::getInstance()->get (map::PageType::backCover) };
+    const auto backCover { getPageType (map::PageType::backCover) };
     jam::Array<const jam::Document::Element*> headings;
 
     for (const auto* block : markdown)
-        if (block->contains (Id::type) and *block->get<int> (Id::type) == map::BlockType::heading)
+        if (jam::MarkdownDocument::isHeading (*block))
             headings.add (block);
 
     const auto* root { markdown.getRoot() };
@@ -217,10 +222,10 @@ static void addPages (const jam::StyleSheet& style,
     const auto contentsPages (getSectionPages (*contents, content.getHeight()));
     const auto index { getComponent (manual::getIndexText (manual::getTermPages (properties, *root, *body, getRowPages (bodyPages, coverPages.size() + contentsPages.size() + 1))), inputFile, content, content.getHeight()) };
 
-    auto pageIndex { addSectionPages (style, document, *cover, coverPages, jam::Identifier { map::PageType::getInstance()->get (map::PageType::cover) }, properties, {}, area, margin, 0) };
-    pageIndex = addSectionPages (style, document, *contents, contentsPages, jam::Identifier { map::PageType::getInstance()->get (map::PageType::toc) }, properties, {}, area, margin, pageIndex);
+    auto pageIndex { addSectionPages (style, document, *cover, coverPages, getPageType (map::PageType::cover), properties, {}, area, margin, 0) };
+    pageIndex = addSectionPages (style, document, *contents, contentsPages, getPageType (map::PageType::toc), properties, {}, area, margin, pageIndex);
     pageIndex = addSectionPages (style, document, *body, bodyPages, Id::none, properties, headings, area, margin, pageIndex);
-    pageIndex = addSectionPages (style, document, *index, getSectionPages (*index, content.getHeight()), jam::Identifier { map::PageType::getInstance()->get (map::PageType::index) }, properties, {}, area, margin, pageIndex);
+    pageIndex = addSectionPages (style, document, *index, getSectionPages (*index, content.getHeight()), getPageType (map::PageType::index), properties, {}, area, margin, pageIndex);
     addSectionPages (style, document, *body, getBodyPages (*body, chapters, headings, content.getHeight(), backCover), backCover, properties, headings, area, margin, pageIndex);
 }
 

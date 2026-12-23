@@ -3,7 +3,6 @@
     --obsidianAccent: #8A5CF5;
     --obsidianBase00: #FFFFFF;
     --obsidianBase50: #ABABAB;
-    --obsidianBase60: #707070;
     --obsidianBase70: #5C5C5C;
     --obsidianBase100: #222222;
     --obsidianGreen: #08B94E;
@@ -12,17 +11,6 @@
     --obsidianBorder: #E4E4E4;
     --obsidianCode: #FAFAFA;
     --obsidianAccent1: #9873F7;
-    --obsidianBase00Dark: #1C1C1C;
-    --obsidianBase50Dark: #666666;
-    --obsidianBase60Dark: #999999;
-    --obsidianBase70Dark: #B3B3B3;
-    --obsidianBase100Dark: #DADADA;
-    --obsidianGreenDark: #44CF6E;
-    --obsidianPurpleDark: #A882FF;
-    --obsidianPinkDark: #FA99CD;
-    --obsidianBorderDark: #333333;
-    --obsidianCodeDark: #232323;
-    --obsidianAccent1Dark: #A68AF9;
     --tagBackground: #8A5CF51A;
     --umbra: #191817;
     --carbon: #33302E;
@@ -33,8 +21,6 @@
     --concrete: #CCC2B8;
     --platinum: #EBDFD3;
     --abyssalDeep: #003240;
-    --nightMode: #004659;
-    --deepFathom: #005A73;
     --marinaTrench: #006B8A;
     --haddocksSweater: #007DA1;
     --harborBlue: #008FB8;
@@ -43,7 +29,6 @@
     --electricLagoon: #00C7FF;
     --seaSerpent: #1FCEFF;
     --hammamBlue: #40D5FF;
-    --belowZero: #61DCFF;
     --freezingVapor: #80E3FF;
     --distantHomeworld: #9EEAFF;
     --calmWaters: #BFF1FF;
@@ -490,22 +475,12 @@
     --MermaidDiagram--wardleyAnnotationBoxBorderColourId: var(--carbon);
     --MermaidDiagram--wardleyAnnotationBoxTextColourId: var(--concrete);
     --MermaidDiagram--wardleyNoteColourId: var(--smokescreen);
-    --TextEditor--backgroundColourId: var(--obsidianBase00);
     --TextEditor--textColourId: var(--obsidianBase100);
 }
 
 .metrics {
     scrollBarThickness: 1em;
-    scrollBarContentGap: 0em;
-    --ScrollBar--thumbOverBrightness: 0.25;
-    --ScrollBar--thumbCornerSize: 4;
-    --ScrollBar--thumbInset: 1;
     --ScrollBar--thumbSizeRatio: 2;
-    --TextEditor--caretThickness: 2;
-    --TextEditor--caretBarRatio: 0.25;
-    --TextEditor--statusBarPaddingCells: 2;
-    --PaneComponent--cellLabelInset: 2;
-    --PaneComponent--cellLabelGap: 1;
     fontSize: 16;
     lineHeight: 1.5em;
     heading1Size: 1.618em;
