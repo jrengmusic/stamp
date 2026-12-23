@@ -1,5 +1,70 @@
 # SPRINT-LOG
 
+## Sprint 13: `stamp` Free from JUCE ✅
+
+**Date:** 2026-12-23
+**Duration:** one session
+
+This sprint ran `PLAN-stamp-juce-free.md` (Steps 54.0 to 54.5). The plan is deleted. This is Step 54, Stage 10, of `jam/PLAN-jam-clean-room-juce.md`.
+
+### Agents Participated
+- CONDUCTOR: validated each Engineer return, filtered the audit, wrote the doxygen (ARCHITECT: *"not with housekeeper. YOU write it"*), ran the conformance suite, and wrote this log.
+- Engineer (haiku): the suite, the tables, the sources, the `jam` corrections and the audit corrections.
+- Auditor (opus): six slices, after ARCHITECT tested the signed Release.
+- Instrumentalist (`caroline`): the Debug builds and the unsigned Release build.
+
+### Files Modified (`stamp`)
+- `Source/Main.cpp` — `Application` on `jam::ApplicationBase`; style trees as `jam::Properties`; one height limit for images and diagrams; a failure message for an invalid stylesheet, an unknown page size, and an output file that cannot be written.
+- `Source/Manual.h`, `Source/ManualPages.cpp` — a margin box takes its font and colour from its page; CSS colour names and hex colours; the border lies inside the box; a failure message for an unknown colour or font.
+- `Source/ManualContents.cpp` — `getPropertyText`; literal titles and headings; an index that sorts by code point.
+- `Source/Help.{h,cpp}` — the help on `jam::TerminalPage`.
+- `Source/page.css`; `Source/manual.css` (was `style.css`) — the name `style.css` belongs to the framework sheet of `jam_tui`.
+- `project-info.md`, `cast/{spell.md,cmake.cast}`, `CMakeLists.txt`, `Source/generated/*` — the zero-JUCE tables and templates, with `saw` as the model. The plan table has 13 modules. `jam_tui` is the 14th, because `Help.cpp` uses it. `jamSvg` embeds the icons that `jam` paints.
+- `test/{lanes,cases,run.test}.ts`, `test/fixture/` (new) — the Bun suite of 38 cases.
+- `cast/.gitignore`, `.cache/ling/` — tool files. No agent of this sprint wrote them by hand.
+
+### Files Modified (`jam`)
+- `jam_graphics/svg/*`, `jam_graphics/geometry/jam_Path.{h,cpp}` — the SVG parse, the bounds with the stroke, and the merge of `jam_SvgDrawing.cpp` (deleted) into `jam_Svg.cpp`.
+- `jam_gui_basics/widgets/jam_TextEditor.{h,cpp}`, `jam_gui_basics/filebrowser/jam_ImagePreviewComponent.{h,cpp}` — `paintPage` without a scroll view, with vector drawings and only the rows of its page.
+- `jam_gui_basics/lookandfeel/jam_StyleSheet.{h,cpp}`, `jam_StylePainters.h`, `jam_web/css/jam_Css.{h,cpp}` — `hasColour`, hex colours in page styles, absolute CSS units.
+- `jam_markdown_graphics/style/jam_StyleMarkdown.{h,cpp}`, `jam_markdown_graphics/graphics/jam_MarkdownGraphics.cpp` — the height limit `Id::maxHeight`.
+- `jam_markdown/document/jam_MarkdownWriter.{h,cpp}`, `jam_MarkdownDocument.{h,cpp}`, `jam_core/text/{jam_String.{h,cpp},jam_Strings.cpp}` — `getEscapedText`, a public `getImages`, and the sort without case.
+- `jam_mermaid_diagram/diagram/jam_Mermaid*` — one `addStrokedShape` overload in place of 28 copies.
+- `jam_pdf/context/jam_PdfLowLevelGraphicsContext.cpp` — no paint operator for an empty path.
+- `cast/*.md`, `generated/`, `modules.md` — `map::cssColours`, `map::cssLengths` and the identifiers.
+- `PLAN-jam-clean-room-juce.md`, `TODO-jam-clean-room-juce.md` — the state of Step 54 and its gaps.
+- `jam` commit `3b7e36728` (`jam` Sprint 223) already holds the first part of these changes. The other part is in the commit of this sprint. That commit also holds uncommitted work of another session, which this entry does not describe: `jam_graphics/{colour,contexts,fonts,images,native,placement}`, `jam_opentype`, `jam_vulkan`, `jam_gui_basics/{components,desktop,layout,windows}`, `jam_MessageOverlay.h` and rows of `modules.md`.
+- `caroline/cast/identifiers.md` — the row `scale` is deleted, because `jam_graphics` owns `Id::scale`. No build of `caroline` ran.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+- [x] Audit: all findings are resolved, except one that a read refutes (slice 4, finding 2: the help text cannot come from the pristine binary, because that binary prints 0 bytes). No Auditor read the corrections. CONDUCTOR read them against CONTRACT.
+
+### Problems Solved
+- **JUCE is gone from `stamp`.** Each source includes `<jam.h>` only, and no table, template or generated build file names JUCE.
+- **No reference PDF exists.** The pristine binary stops with `HashMap::at: absent key` on every PDF input that the sprint gave it, and three more local builds do the same. Thus the suite checks facts of each PDF: page size, text at its position, colours, images, and two equal runs. No comparison of speed is possible.
+- **Style values had no effect.** `Css` stores a property key with `Identifier::toType`, and `stamp` read the bare identifier.
+- **Defects in the manual of JRENG! Filter Strip.** The plots lost their curves, the cover used more than one page, an image covered the header line, and each page had invalid paint operators. All are correct now.
+- **Silent failures.** An absent or invalid stylesheet and a failed write now give a message and exit code 1.
+- **Checks on the audited code.** The Debug and the unsigned Release builds have no error and no warning. The suite gives 38 pass, 0 fail on both. The 19 pages of the manual have the same content as the PDF from before the audit.
+
+### State for Continuation
+- `~/.local/bin/stamp` is the signed Release of 2026-12-23 17:47. It passed the 24 cases of that time and does not hold the audit corrections. `cast cast/spell.md` signs, installs and publishes a new one, on ARCHITECT's word. Then run the suite with `STAMP_BINARY=~/.local/bin/stamp`.
+- Run the Debug suite with `STAMP_BINARY=Builds/Debug/stamp STAMP_STRIP_DEBUG_BANNER=1 bun test`.
+- The Windows blocks are complete by a read only. No build of this sprint compiled them.
+- Two differences from the reference manual remain: a wrapped list line starts under the bullet, and the heading "5 Functions" is alone on page 11.
+- The doxygen XML was not generated again.
+- Two older entries are closed: the canary line of Sprint 9, and the `juce_Identifier.cpp` assertion of Sprint 1.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
+---
 ## Sprint 12: Replace `juce_add_binary_data` With `cast --binary` ✅
 
 **Date:** 2026-12-12

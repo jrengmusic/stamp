@@ -123,12 +123,12 @@ struct PageType : public jam::Bimap<int>
  */
 inline constexpr jam::LookupTable<int, int, map::MarginBoxType::bottomRight + 1> marginBoxJustifications {
     {
-        { 0, juce::Justification::centredLeft },
-        { 1, juce::Justification::centred },
-        { 2, juce::Justification::centredRight },
-        { 3, juce::Justification::centredLeft },
-        { 4, juce::Justification::centred },
-        { 5, juce::Justification::centredRight },
+        { 0, jam::Justification::centredLeft },
+        { 1, jam::Justification::centred },
+        { 2, jam::Justification::centredRight },
+        { 3, jam::Justification::centredLeft },
+        { 4, jam::Justification::centred },
+        { 5, jam::Justification::centredRight },
     }
 };
 

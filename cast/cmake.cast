@@ -5,6 +5,19 @@ set(CMAKE_CXX_STANDARD :::cxxStandard:::)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE INTERNAL "")
+
+cmake_host_system_information(RESULT CAST_TOTAL_MEMORY QUERY TOTAL_PHYSICAL_MEMORY)
+cmake_host_system_information(RESULT CAST_LOGICAL_CORES QUERY NUMBER_OF_LOGICAL_CORES)
+math(EXPR CAST_COMPILE_JOBS "${CAST_TOTAL_MEMORY} / :::compileJobMemory:::")
+
+if(CAST_COMPILE_JOBS GREATER CAST_LOGICAL_CORES)
+    set(CAST_COMPILE_JOBS ${CAST_LOGICAL_CORES})
+endif()
+
+set_property(GLOBAL PROPERTY JOB_POOLS compile=${CAST_COMPILE_JOBS})
+set(CMAKE_JOB_POOL_COMPILE compile)
+set(CMAKE_JOB_POOL_PRECOMPILE_HEADER compile)
+
 option(CAST_SIGN "Run the sign/pkg/notarize/staple chain on a Release build" ON)
 set(CMAKE_OSX_DEPLOYMENT_TARGET :::deploymentTarget::: CACHE STRING "macOS deployment target")
 
@@ -22,6 +35,13 @@ project(:::targetName:::
     DESCRIPTION ":::description:::"
 )
 
+find_program(CAST_CCACHE ccache NO_CACHE REQUIRED)
+get_property(CAST_LANGUAGES GLOBAL PROPERTY ENABLED_LANGUAGES)
+
+foreach(CAST_LANGUAGE ${CAST_LANGUAGES})
+    set(CMAKE_${CAST_LANGUAGE}_COMPILER_LAUNCHER "${CAST_CCACHE}")
+endforeach()
+
 execute_process(
     COMMAND git rev-parse --short HEAD
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -30,6 +50,18 @@ execute_process(
 )
 
 message(STATUS "CAST: configuring ${PROJECT_NAME} ${PROJECT_VERSION}")
+
+set(CMAKE_C_FLAGS_RELEASE "")
+set(CMAKE_CXX_FLAGS_RELEASE "")
+set(CMAKE_C_FLAGS_DEBUG "")
+set(CMAKE_CXX_FLAGS_DEBUG "")
+
+if(APPLE)
+    set(CMAKE_OBJC_FLAGS_RELEASE "")
+    set(CMAKE_OBJCXX_FLAGS_RELEASE "")
+    set(CMAKE_OBJC_FLAGS_DEBUG "")
+    set(CMAKE_OBJCXX_FLAGS_DEBUG "")
+endif()
 
 if(APPLE)
     set(CAST_RELEASE_COMPILE_FLAGS
@@ -42,45 +74,42 @@ if(APPLE)
 :::[list]:::
     )
 elseif(WIN32)
-    set(CAST_RELEASE_COMPILE_FLAGS
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        set(CAST_RELEASE_COMPILE_FLAGS
 :::[list]:::
-    )
-    set(CAST_RELEASE_LINK_FLAGS
+        )
+        set(CAST_RELEASE_LINK_FLAGS
 :::[list]:::
-    )
-    set(CAST_DEBUG_COMPILE_FLAGS
+        )
+        set(CAST_DEBUG_COMPILE_FLAGS
 :::[list]:::
-    )
+        )
+    else()
+        set(CAST_RELEASE_COMPILE_FLAGS
+:::[list]:::
+        )
+        set(CAST_RELEASE_LINK_FLAGS
+:::[list]:::
+        )
+        set(CAST_DEBUG_COMPILE_FLAGS
+:::[list]:::
+        )
+    endif()
 endif()
 
-set(CAST_JUCE_PATH ":::jucePath:::")
 set(CAST_MODULE_PATH ":::modulePath:::")
 
-set(CAST_JUCE_VERSION :::juceVersion:::)
-
-:::patched-juce:::
+find_package(Threads REQUIRED)
 
 :::[list]:::
 
-message(STATUS "CAST: user modules added from ${CAST_MODULE_PATH}")
+:::[list]:::
 
-:::juceTargetFunction:::(${PROJECT_NAME}
-    PRODUCT_NAME ":::productName:::"
-    VERSION :::versionString:::
-    BUILD_VERSION ":::buildVersion:::"
-    BUNDLE_ID ":::bundleIdentifier:::"
-    COMPANY_NAME :::companyName:::
-    COMPANY_COPYRIGHT ":::companyCopyright:::"
-    COMPANY_WEBSITE :::productWebsite:::
-    COMPANY_EMAIL :::companyEmail:::
-    DOCUMENT_EXTENSIONS :::documentExtensions:::
-    NEEDS_CURL :::needsCurl:::
-    NEEDS_WEB_BROWSER :::needsWebBrowser:::
-    NEEDS_WEBVIEW2 :::needsWebview2:::
-    NEEDS_STORE_KIT :::needsStoreKit:::
-)
+:::module-libraries:::
 
-juce_generate_juce_header(${PROJECT_NAME})
+message(STATUS "CAST: modules added from :::modulePath:::")
+
+:::console-app:::
 
 file(GLOB_RECURSE CAST_SOURCE_FILES CONFIGURE_DEPENDS
 :::[list]:::
@@ -88,39 +117,27 @@ file(GLOB_RECURSE CAST_SOURCE_FILES CONFIGURE_DEPENDS
 
 target_sources(${PROJECT_NAME} PRIVATE ${CAST_SOURCE_FILES})
 
-target_compile_definitions(${PROJECT_NAME} PUBLIC
+set(CAST_COMPILE_DEFINITIONS
     CAST_COMMIT="${CAST_COMMIT_HASH}"
 :::[list]:::
 )
 
-target_include_directories(${PROJECT_NAME} PRIVATE
+target_compile_definitions(${PROJECT_NAME} PUBLIC ${CAST_COMPILE_DEFINITIONS})
+
+set(CAST_INCLUDE_DIRECTORIES
 :::[list]:::
 )
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${CAST_INCLUDE_DIRECTORIES})
+
+:::app-header:::
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
 :::[list]:::
-:::[list]:::
-    PUBLIC
-        juce::juce_recommended_config_flags
 )
 
-if(WIN32)
-    target_link_libraries(${PROJECT_NAME} PRIVATE dwmapi.lib user32.lib)
-endif()
-
-if(MSVC)
-    set_source_files_properties(
-        "${CAST_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp"
-        PROPERTIES COMPILE_FLAGS "/wd4005 /wd4804"
-    )
-else()
-    set_source_files_properties(
-        "${CAST_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp"
-        "${CAST_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.mm"
-        PROPERTIES COMPILE_FLAGS "-Wno-macro-redefined"
-    )
-endif()
+:::[list]:::
 
 target_compile_options(${PROJECT_NAME} PRIVATE
     $<$<CONFIG:Release>:${CAST_RELEASE_COMPILE_FLAGS}>
@@ -135,25 +152,13 @@ file(GLOB CAST_BINARY_FILES CONFIGURE_DEPENDS
 :::[list]:::
 )
 
-find_program(CAST_EXECUTABLE cast REQUIRED)
-set(CAST_BINARY_DATA_DIR "${CMAKE_CURRENT_BINARY_DIR}/jam_binarydata_${PROJECT_NAME}_BinaryData")
-add_custom_command(
-    OUTPUT "${CAST_BINARY_DATA_DIR}/BinaryData.h" "${CAST_BINARY_DATA_DIR}/BinaryData.cpp"
-    COMMAND "${CAST_EXECUTABLE}" --binary "${CAST_BINARY_DATA_DIR}" --namespace=:::binaryDataNamespace::: ${CAST_BINARY_FILES}
-    DEPENDS ${CAST_BINARY_FILES}
-    COMMENT "CAST: binary data (BinaryData)"
-    VERBATIM
-)
-add_library(${PROJECT_NAME}_BinaryData STATIC "${CAST_BINARY_DATA_DIR}/BinaryData.cpp" "${CAST_BINARY_DATA_DIR}/BinaryData.h")
-target_include_directories(${PROJECT_NAME}_BinaryData PUBLIC "${CAST_BINARY_DATA_DIR}")
-target_compile_definitions(${PROJECT_NAME}_BinaryData INTERFACE JUCE_TARGET_HAS_BINARY_DATA=1)
+:::app-binary:::
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_BinaryData)
 
 include(CheckIPOSupported)
 
-add_custom_target(post-build ALL)
-add_dependencies(post-build ${PROJECT_NAME})
+set(CAST_POST_BUILD_DEPENDS $<TARGET_FILE:${PROJECT_NAME}>)
 
 :::[list]:::
 
@@ -178,9 +183,11 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
         string(TIMESTAMP CAST_BUILD_DATE "%Y-%m-%d" UTC)
         set(CAST_INSTALL_ROOT /opt)
 :::postinstall:::
+        set(CAST_SIGN_STAMP_FILE "${CMAKE_BINARY_DIR}/sign.stamp")
         string(REPLACE ";" "," CAST_HOST_ARCHITECTURES "${CMAKE_OSX_ARCHITECTURES}")
         configure_file("${CMAKE_SOURCE_DIR}/cast/installer/mac/distribution.xml" "${CMAKE_BINARY_DIR}/installer/distribution.xml" @ONLY)
-        add_custom_command(TARGET post-build POST_BUILD
+        add_custom_command(OUTPUT "${CAST_SIGN_STAMP_FILE}"
+            DEPENDS $<TARGET_FILE:${PROJECT_NAME}>
 :::strip:::
 :::xattr:::
 :::codesign:::
@@ -191,30 +198,29 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 :::productsign:::
 :::notarize:::
 :::staple:::
+COMMAND ${CMAKE_COMMAND} -E touch "${CAST_SIGN_STAMP_FILE}"
             COMMENT "CAST: sign"
         )
+        set(CAST_POST_BUILD_DEPENDS "${CAST_SIGN_STAMP_FILE}")
     elseif(CAST_SIGN AND WIN32)
         cmake_host_system_information(RESULT CAST_INSTALLER_KITS_ROOT QUERY WINDOWS_REGISTRY "HKLM/SOFTWARE/Microsoft/Windows Kits/Installed Roots" VALUE KitsRoot10 VIEW 64_32)
         file(GLOB CAST_INSTALLER_KITS_VERSIONS LIST_DIRECTORIES true "${CAST_INSTALLER_KITS_ROOT}bin/10.*")
         list(SORT CAST_INSTALLER_KITS_VERSIONS COMPARE NATURAL ORDER DESCENDING)
         find_program(CAST_INSTALLER_SIGNTOOL signtool PATHS ${CAST_INSTALLER_KITS_VERSIONS} PATH_SUFFIXES x64 NO_DEFAULT_PATH NO_CACHE REQUIRED)
         file(TO_NATIVE_PATH ":::installerResourceDirectory:::" CAST_INSTALLER_RESOURCES)
-        add_custom_command(TARGET post-build POST_BUILD
+        set(CAST_SIGN_STAMP_FILE "${CMAKE_BINARY_DIR}/sign.stamp")
+        add_custom_command(OUTPUT "${CAST_SIGN_STAMP_FILE}"
+            DEPENDS $<TARGET_FILE:${PROJECT_NAME}>
 :::makensis:::
+COMMAND ${CMAKE_COMMAND} -E touch "${CAST_SIGN_STAMP_FILE}"
             COMMENT "CAST: installer"
             VERBATIM
         )
+        set(CAST_POST_BUILD_DEPENDS "${CAST_SIGN_STAMP_FILE}")
     endif()
 endif()
 
-if(CMAKE_BUILD_TYPE STREQUAL "Release" AND CAST_SIGN)
-    add_custom_command(TARGET post-build POST_BUILD
-:::install-directory:::
-:::install-copy:::
-:::install-rename:::
-        COMMENT "CAST: post-build"
-    )
-endif()
+:::install:::
 
 message(STATUS "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
 message(STATUS "CAST: ${PROJECT_NAME} configured")
@@ -235,12 +241,12 @@ message(STATUS "━━━━━━━━━━━━━━━━━━━━━�
 :::win:::
 ```
 
-```link
-:::name:::
+```clangCl
+:::clangCl:::
 ```
 
-```module
-juce_add_module(":::root:::/:::name:::"):::[description]:::
+```link
+:::name:::
 ```
 
 ```glob-pattern
@@ -293,18 +299,6 @@ COMMAND xcrun notarytool submit "${CAST_PACK_ARCHIVE}" --keychain-profile ":::no
 
 ```staple
 COMMAND xcrun stapler staple "${CAST_PACK_ARCHIVE}"
-```
-
-```install-directory
-COMMAND ${CMAKE_COMMAND} -E make_directory ":::installDirectory:::"
-```
-
-```install-copy
-COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:${PROJECT_NAME}> ":::installDirectory:::/${PROJECT_NAME}.tmp"
-```
-
-```install-rename
-COMMAND ${CMAKE_COMMAND} -E rename ":::installDirectory:::/${PROJECT_NAME}.tmp" ":::installDirectory:::/${PROJECT_NAME}"
 ```
 
 ```pack-value

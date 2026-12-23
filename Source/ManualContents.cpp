@@ -1,8 +1,10 @@
-#include <JuceHeader.h>
+#include <jam.h>
 #include "Manual.h"
 
 namespace manual
 {
+static constexpr int titleLevel { 1 };
+
 static jam::String getPageLink (std::string_view text, int pageNumber)
 {
     jam::String link;
@@ -21,7 +23,7 @@ static jam::String getIndexEntry (std::string_view term, const jam::Array<int>& 
     jam::String text;
     jam::Codec::Utf8::appendEncoded (text, Chars::dash);
     jam::Codec::Utf8::appendEncoded (text, Chars::space);
-    text.append (term);
+    text.append (jam::MarkdownWriter::getEscapedText (term));
     jam::Codec::Utf8::appendEncoded (text, Chars::colon);
 
     for (int index { 0 }; index < numbers.size(); ++index)
@@ -37,36 +39,57 @@ static jam::String getIndexEntry (std::string_view term, const jam::Array<int>& 
     return text;
 }
 
-jam::String getCoverText (const jam::Properties<jam::PropertyValue>& properties)
+jam::String getPropertyText (const jam::HashMap<jam::Identifier, jam::PropertyValue>& properties, const jam::Identifier& key, const jam::String& defaultText)
+{
+    if (properties.contains (key))
+    {
+        if (auto text (jam::PropertyConvert::toString (properties.at (key))); text.isNotEmpty())
+            return text;
+    }
+
+    return defaultText;
+}
+
+static jam::String getHeadingText (int level, std::string_view plainText)
 {
     jam::String text;
 
-    if (properties.contains (Id::title))
+    for (int hash { 0 }; hash < level; ++hash)
+        jam::Codec::Utf8::appendEncoded (text, Chars::hash);
+
+    jam::Codec::Utf8::appendEncoded (text, Chars::space);
+    text.append (jam::MarkdownWriter::getEscapedText (plainText));
+    jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+    jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+    return text;
+}
+
+jam::String getCoverText (const jam::HashMap<jam::Identifier, jam::PropertyValue>& properties)
+{
+    jam::String text;
+
+    if (getPropertyText (properties, Id::title).isNotEmpty())
     {
-        if (properties.contains (Id::coverImage))
+        if (getPropertyText (properties, Id::coverImage).isNotEmpty())
         {
             jam::Codec::Utf8::appendEncoded (text, Chars::exclamation);
             jam::Codec::Utf8::appendEncoded (text, Chars::openBracket);
             jam::Codec::Utf8::appendEncoded (text, Chars::closeBracket);
             jam::Codec::Utf8::appendEncoded (text, Chars::openParen);
-            text.append (properties.get<jam::String> (Id::coverImage, jam::String {}));
+            text.append (getPropertyText (properties, Id::coverImage));
             jam::Codec::Utf8::appendEncoded (text, Chars::closeParen);
             jam::Codec::Utf8::appendEncoded (text, Chars::newline);
             jam::Codec::Utf8::appendEncoded (text, Chars::newline);
         }
 
-        jam::Codec::Utf8::appendEncoded (text, Chars::hash);
-        jam::Codec::Utf8::appendEncoded (text, Chars::space);
-        text.append (properties.get<jam::String> (Id::title, jam::String {}));
-        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
-        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
-        text.append (properties.get<jam::String> (Id::subtitle, jam::String {}));
+        text.append (getHeadingText (titleLevel, getPropertyText (properties, Id::title)));
+        text.append (jam::MarkdownWriter::getEscapedText (getPropertyText (properties, Id::subtitle)));
     }
 
     return text;
 }
 
-jam::String getContentsText (const jam::Properties<jam::PropertyValue>& properties,
+jam::String getContentsText (const jam::HashMap<jam::Identifier, jam::PropertyValue>& properties,
                              const jam::Array<const jam::Document::Element*>& headings,
                              const jam::HashMap<const jam::Document::Element*, int>& pageNumbers)
 {
@@ -76,74 +99,81 @@ jam::String getContentsText (const jam::Properties<jam::PropertyValue>& properti
 
     if (jam::MarkdownDocument::isEnabled (properties, Id::toc))
     {
-        const auto depth { properties.get<jam::String> (Id::tocDepth, jam::String { defaultDepth }).getIntValue() };
+        const auto maximumLevel { getPropertyText (properties, Id::tocDepth, jam::String { defaultDepth }).getIntValue() };
+        jam::Array<const jam::Document::Element*> listedHeadings;
         auto minimumLevel { std::numeric_limits<int>::max() };
 
         for (const auto* heading : headings)
-            minimumLevel = jam::Math::min (minimumLevel, *heading->get<int> (Id::level));
+            if (*heading->get<int> (Id::level) <= maximumLevel and pageNumbers.contains (heading) and not heading->get<jam::Document::Identifiers> (Id::classes)->contains (Id::unlisted))
+                listedHeadings.add (heading);
 
-        jam::Codec::Utf8::appendEncoded (text, Chars::hash);
-        jam::Codec::Utf8::appendEncoded (text, Chars::space);
-        text.append (properties.get<jam::String> (Id::tocTitle, jam::String { text::English::tableOfContents }));
-        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
-        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+        for (const auto* heading : listedHeadings)
+            minimumLevel = jam::Utilities::findMinimum (minimumLevel, *heading->get<int> (Id::level));
 
-        for (const auto* heading : headings)
+        text.append (getHeadingText (titleLevel, getPropertyText (properties, Id::tocTitle, jam::String { text::English::tableOfContents })));
+
+        int previousDepth { -1 };
+
+        for (const auto* heading : listedHeadings)
         {
-            const auto level { *heading->get<int> (Id::level) };
+            const auto depth { jam::Utilities::findMinimum (*heading->get<int> (Id::level) - minimumLevel, previousDepth + 1) };
 
-            if (level <= depth and pageNumbers.contains (heading) and not heading->get<jam::Document::Identifiers> (Id::classes)->contains (Id::unlisted))
-            {
-                for (int space { 0 }; space < indentWidth * (level - minimumLevel); ++space)
-                    jam::Codec::Utf8::appendEncoded (text, Chars::space);
+            for (int space { 0 }; space < indentWidth * depth; ++space)
+                jam::Codec::Utf8::appendEncoded (text, Chars::space);
 
-                jam::Codec::Utf8::appendEncoded (text, Chars::dash);
-                jam::Codec::Utf8::appendEncoded (text, Chars::space);
-                text.append (getPageLink ((heading->get<jam::String> (Id::number, jam::String {}) + jam::String::charToString (Chars::space) + *heading->get<jam::String> (Id::id)).trim(), pageNumbers.at (heading)));
-                jam::Codec::Utf8::appendEncoded (text, Chars::space);
-                jam::String::appendDecimal (text, pageNumbers.at (heading));
-                jam::Codec::Utf8::appendEncoded (text, Chars::newline);
-            }
+            jam::Codec::Utf8::appendEncoded (text, Chars::dash);
+            jam::Codec::Utf8::appendEncoded (text, Chars::space);
+            text.append (getPageLink (jam::MarkdownWriter::getEscapedText ((heading->get<jam::String> (Id::number, jam::String {}) + jam::String::charToString (Chars::space) + heading->getAllSubText()).trim()), pageNumbers.at (heading)));
+            jam::Codec::Utf8::appendEncoded (text, Chars::space);
+            jam::String::appendDecimal (text, pageNumbers.at (heading));
+            jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+
+            previousDepth = depth;
         }
     }
 
     return text;
 }
 
-jam::HashMap<jam::String, jam::Array<int>> getTermPages (const jam::Properties<jam::PropertyValue>& properties,
+jam::HashMap<jam::String, jam::Array<int>> getTermPages (const jam::HashMap<jam::Identifier, jam::PropertyValue>& properties,
                                                          const jam::Document::Element& root,
                                                          const jam::TextEditor& body,
                                                          const jam::HashMap<int, int>& rowPages)
 {
     jam::HashMap<jam::String, jam::Array<int>> termPages;
 
-    if (properties.isType<jam::Strings> (Id::index))
-        for (const auto& term : *properties.get<jam::Strings> (Id::index))
+    if (properties.contains (Id::index))
+    {
+        if (const auto* terms { std::get_if<jam::Strings> (&properties.at (Id::index)) })
         {
-            const jam::String termText { term };
-            auto& numbers { termPages[termText] };
-
-            root.applyFunctionRecursively ([&numbers, &termText, &body, &rowPages] (const jam::Document::Element& block)
+            for (const auto& term : *terms)
             {
-                if (block.contains (Id::type)
-                    and (*block.get<int> (Id::type) == map::BlockType::paragraph or *block.get<int> (Id::type) == map::BlockType::heading)
-                    and block.getAllSubText().containsIgnoreCase (termText))
+                auto& numbers { termPages[term] };
+
+                root.applyFunctionRecursively ([&numbers, &term, &body, &rowPages] (const jam::Document::Element& block)
                 {
-                    const auto row { body.getRowNumber (block) };
+                    if (block.contains (Id::type)
+                        and (*block.get<int> (Id::type) == map::BlockType::paragraph or *block.get<int> (Id::type) == map::BlockType::heading)
+                        and block.getAllSubText().containsIgnoreCase (term))
+                    {
+                        const auto row { body.getRowNumber (block) };
 
-                    if (rowPages.contains (row))
-                        numbers.addIfNotAlreadyThere (rowPages.at (row));
-                }
-            });
+                        if (rowPages.contains (row))
+                            numbers.addIfNotAlreadyThere (rowPages.at (row));
+                    }
+                });
 
-            numbers.sort();
+                numbers.sort();
+            }
         }
+    }
 
     return termPages;
 }
 
 jam::String getIndexText (const jam::HashMap<jam::String, jam::Array<int>>& termPages)
 {
+    static constexpr int groupLevel { 2 };
     jam::Strings terms;
     jam::String text;
     auto group { Chars::nullCharacter };
@@ -154,28 +184,17 @@ jam::String getIndexText (const jam::HashMap<jam::String, jam::Array<int>>& term
     terms.sort (true);
 
     if (terms.size() > 0)
-    {
-        jam::Codec::Utf8::appendEncoded (text, Chars::hash);
-        jam::Codec::Utf8::appendEncoded (text, Chars::space);
-        text.append (text::English::index);
-        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
-        jam::Codec::Utf8::appendEncoded (text, Chars::newline);
-    }
+        text.append (getHeadingText (titleLevel, text::English::index));
 
     for (const auto& term : terms)
     {
         const auto upperTerm { term.toUpperCase() };
-        const auto letter { juce::CharPointer_UTF8 { upperTerm.c_str() }.getAndAdvance() };
+        [[maybe_unused]] const auto [letter, numBytes] { jam::Codec::Utf8::getDecoded (upperTerm) };
 
         if (letter != group)
         {
             jam::Codec::Utf8::appendEncoded (text, Chars::newline);
-            jam::Codec::Utf8::appendEncoded (text, Chars::hash);
-            jam::Codec::Utf8::appendEncoded (text, Chars::hash);
-            jam::Codec::Utf8::appendEncoded (text, Chars::space);
-            jam::Codec::Utf8::appendEncoded (text, letter);
-            jam::Codec::Utf8::appendEncoded (text, Chars::newline);
-            jam::Codec::Utf8::appendEncoded (text, Chars::newline);
+            text.append (getHeadingText (groupLevel, jam::String::charToString (letter)));
         }
 
         group = letter;

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
+<defs>
+<symbol id="s"><rect width="10" height="10" fill="#123456"/></symbol>
+</defs>
+<polygon points="10,10 40,10 25,40" fill="red"/>
+<polyline points="50,10 90,10 90,40" stroke="#00f" fill="none"/>
+<rect x="100" y="10" width="30" height="30" style="fill:#0a0"/>
+<g opacity="0.5"><circle cx="30" cy="80" r="15"/></g>
+<rect x="60" y="60" width="30" height="30" transform="skewX(10)"/>
+<g id="loop"><use href="#loop"/></g>
+</svg>
