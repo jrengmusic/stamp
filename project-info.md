@@ -36,8 +36,8 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 | projectName      | @char | stamp                                            | toLiteral | Product name.                  |
 | companyName      | @char | JRENG                                            | toLiteral | Company name.                  |
 | legalCompanyName | @char | Jubilant Research of Eclectic Novelty Generation | toLiteral | Full legal company name.       |
-| versionString    | @char | 0.1.0                                            | toLiteral | Product version string.        |
-| versionNumber    | int   | 0x100                                            |           | Product version, hex encoding. |
+| versionString    | @char | 0.0.1                                            | toLiteral | Product version string.        |
+| versionNumber    | int   | 0x1                                              |           | Product version, hex encoding. |
 | productWebsite   | @char | `https://jrengmusic.com`                         |           | Product website URL.           |
 | companyEmail     | @char | info@jrengmusic.com                              | toLiteral | Company contact email.         |
 +------------------+-------+--------------------------------------------------+-----------+--------------------------------+
@@ -136,7 +136,7 @@ Every field is the literal file name of an embedded resource.
 +-----------------------------+----------------------------------------------------------------------+-------------------------------------+
 | productName                 | stamp                                                                | Product name                        |
 +-----------------------------+----------------------------------------------------------------------+-------------------------------------+
-| buildVersion                | 0.1.0                                                                | Build version string                |
+| buildVersion                | 0.0.1                                                                | Build version string                |
 +-----------------------------+----------------------------------------------------------------------+-------------------------------------+
 | interproceduralOptimization | ON                                                                   | CMAKE_INTERPROCEDURAL_OPTIMIZATION  |
 +-----------------------------+----------------------------------------------------------------------+-------------------------------------+

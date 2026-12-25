@@ -1,4 +1,4 @@
-# stamp v0.1.0
+# stamp v0.0.1
 
 Simply Turns Any Markdown into PDF
 

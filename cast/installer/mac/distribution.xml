@@ -31,5 +31,5 @@
     <choice id="com.jrengmusic.stamp" title="stamp" start_selected="true">
         <pkg-ref id="com.jrengmusic.stamp"/>
     </choice>
-    <pkg-ref id="com.jrengmusic.stamp" version="0.1.0" onConclusion="none">stamp.pkg</pkg-ref>
+    <pkg-ref id="com.jrengmusic.stamp" version="0.0.1" onConclusion="none">stamp.pkg</pkg-ref>
 </installer-gui-script>
